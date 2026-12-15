@@ -13,29 +13,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR">
+  <a href="https://github.com/AISYLE5/Umi-OCR">
     <img width="200" height="128" src="https://tupian.li/images/2022/10/27/icon---256.png" alt="Umi-OCR">
   </a>
 </p>
 
-<h1 align="center">Umi-OCR</h1>
+<h1 align="center">Umi-OCR · PP-OCRv6</h1>
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hiroi-sora/Umi-OCR?style=flat-square" alt="Umi-OCR">
+  <a href="https://github.com/AISYLE5/Umi-OCR/releases">
+    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_x64-blue?style=flat-square" alt="PP-OCRv6 Windows x64">
   </a>
-  <a href="https://github.com/hiroi-sora/Umi-OCR/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/hiroi-sora/Umi-OCR?style=flat-square" alt="LICENSE">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/AISYLE5/Umi-OCR?style=flat-square" alt="LICENSE">
   </a>
-  <a href="#download-releases">
-    <img src="https://img.shields.io/github/downloads/hiroi-sora/Umi-OCR/total?style=flat-square" alt="forks">
-  </a>
-  <a href="https://star-history.com/#hiroi-sora/Umi-OCR">
-    <img src="https://img.shields.io/github/stars/hiroi-sora/Umi-OCR?style=flat-square" alt="stars">
-  </a>
-  <a href="https://github.com/hiroi-sora/Umi-OCR/forks">
-    <img src="https://img.shields.io/github/forks/hiroi-sora/Umi-OCR?style=flat-square" alt="forks">
-  </a>
+
   <a href="https://hosted.weblate.org/engage/umi-ocr/">
     <img src="https://hosted.weblate.org/widget/umi-ocr/svg-badge.svg" alt="翻译状态">
   </a>
@@ -43,7 +35,7 @@
 
 <div align="center">
   <h3>
-    <a href="#usage">
+    <a href="#getting-started">
       Usage
     </a>
     <span> • </span>
@@ -55,22 +47,21 @@
       Changelog
     </a>
     <span> • </span>
-    <a href="https://github.com/hiroi-sora/Umi-OCR/issues">
-      Issue a problem
+    <a href="docs/PP-OCRv6.md">
+      Model guide (Chinese)
     </a>
+    <span> • </span>
+    <a href="https://github.com/AISYLE5/Umi-OCR/issues">Report an issue</a>
   </h3>
 </div>
 <br>
 
 <div align="center">
   <strong>Free, Open-source, Batch Offline OCR Software</strong><br>
-  <sub>Compatible with Windows7 x64 and above</sub>
-</div><br>
+  <sub>Windows x64 · CPU / DirectML GPU</sub>
+</div>
 
-- **Free**: All the code of this project is open-source and completely free.
-- **Convenient**: Unzip and use, run offline, no need for network.
-- **Efficient**: Comes with a highly efficient offline OCR engine. As long as the computer performance is sufficient, it can be faster than online OCR services.
-- **Flexible**: Supports customizable interface, and supports multiple calling methods such as command-line and HTTP API.
+This fork of [Umi-OCR v2.1.5](https://github.com/hiroi-sora/Umi-OCR) runs PP-OCRv6 locally with ONNX Runtime. Version 3.0.0 ships without model weights. Install a detection model and a recognition model in Global Settings before first use. You can mix Tiny, Small and Medium models for text detection and recognition. Once installed, the models work offline.
 
 <p align="center"><img src="https://tupian.li/images/2024/03/27/66040ec301b55.png" alt="1-标题-1.png" style="width: 80%;"></p>
 
@@ -80,43 +71,17 @@
 
 Developers should read [Building the Project](#Build-the-Project) before proceeding.
 
-## Download Releases:
+## Download Releases
 
-- **GitHub** https://github.com/hiroi-sora/Umi-OCR/releases/latest
-- **Source Forge** https://sourceforge.net/projects/umi-ocr
-- **Lanzou** https://hiroi-sora.lanzoul.com/s/umi-ocr
-
-<details>
-<summary><b>•&nbsp;&nbsp;Scoop Installer</b> (Click to expand)</summary>
-
-[Scoop](https://scoop.sh/) is a command-line installer for Windows that facilitates the management of multiple applications. You can install Scoop first and then use the following commands to install `Umi-OCR`:
-
-- Add the `extras` bucket:
-```
-scoop bucket add extras
-```
-
-- (Optional 1) Install Umi-OCR (comes with the `Rapid-OCR` engine, better compatibility):
-```
-scoop install extras/umi-ocr
-```
-
-- (Optional 2) Install Umi-OCR (comes with the `Paddle-OCR` engine, slightly faster):
-```
-scoop install extras/umi-ocr-paddle
-```
-
-- Do not install both, as the shortcuts may be overwritten. However, you can import additional [plugins](https://github.com/hiroi-sora/Umi-OCR_plugins) to switch between different OCR engines at any time.
-
-</details>
+Download [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) for Windows x64. The source archives require a separate build.
 
 ## Getting Started
 
-The software release package is available in `.7z` compressed format or as a self-extracting `.7z.exe` package. The self-extracting package can be used to extract files on a computer without compression software installed.
+1. Extract the package to a new writable folder and run `Umi-OCR.exe`.
+2. Open the OCR section in Global Settings. Small is the default for both models. Select a missing model and confirm the download, or click the install action on the right to download it immediately.
+3. Choose a GPU to enable DirectML. Screenshot notifications show the device used and elapsed time. If GPU initialization or inference fails, OCR retries on the CPU.
 
-This software does not require installation. After extraction, simply click on `Umi-OCR.exe` to start the program.
-
-If you encounter any problems, please submit an [Issue](https://github.com/hiroi-sora/Umi-OCR/issues) and I will do my best to assist you.
+To uninstall a model, switch to another model first. Confirming removal permanently deletes the selected model file.
 
 ## Interface Language
 
@@ -215,7 +180,7 @@ About **OCR Text Post-Processing - Ignore Regions**: This is a special function 
 - Change the interface **language**. Umi supports traditional Chinese, English, Japanese, and other languages.
 - Switch interface **themes**. Umi has multiple light/dark themes.
 - Adjust the **font size** and **font** of the interface text.
-- Switch OCR plugins.
+- Manage PP-OCRv6 models and select an inference device.
 - **Renderer**: The software interface defaults to support GPU-accelerated rendering. If you encounter screen flickering or UI misalignment on your machine, please adjust `Interface and Appearance` → `Renderer`, try switching to different rendering schemes, or turn off hardware acceleration.
 
 ---
@@ -229,15 +194,15 @@ About **OCR Text Post-Processing - Ignore Regions**: This is a special function 
 
 ### Repositories:
 
-- [Main Repository](https://github.com/hiroi-sora/Umi-OCR) 👈
+- [PP-OCRv6](https://github.com/AISYLE5/Umi-OCR)
+- [Upstream](https://github.com/hiroi-sora/Umi-OCR)
 - [Plugin Repository](https://github.com/hiroi-sora/Umi-OCR_plugins)
 - [Windows Runtime Library](https://github.com/hiroi-sora/Umi-OCR_runtime_windows)
 - [Linux Runtime Library](https://github.com/hiroi-sora/Umi-OCR_runtime_linux)
 
 ## Build the Project
 
-- [Windows](https://github.com/hiroi-sora/Umi-OCR_runtime_windows)
-- [Linux](https://github.com/hiroi-sora/Umi-OCR_runtime_linux)
+Follow the [Windows x64 build guide in Chinese](docs/PP-OCRv6.md#从源码构建). Use `-AllModels` to include all six model files.
 
 ---
 

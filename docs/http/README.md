@@ -1,11 +1,11 @@
-[Translate to English](https://github-com.translate.goog/hiroi-sora/Umi-OCR/blob/main/docs/http/README.md?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp)
+[Translate to English](https://github-com.translate.goog/AISYLE5/Umi-OCR/blob/main/docs/http/README.md?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp)
 
 - [命令行手册](../README_CLI.md)
 - HTTP接口手册
 
 # HTTP接口手册
 
-（本文档仅适用于 Umi-OCR 最新版本。旧版本请查看 [Github备份分支](https://github.com/hiroi-sora/Umi-OCR/branches) 中对应版本的文档。）
+本手册适用于 Windows x64 的 PP-OCRv6 版。调用 OCR 接口前，请先在[全局设置](../PP-OCRv6.md)安装模型并选择推理设备。
 
 #### 基础说明
 

@@ -13,29 +13,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR">
+  <a href="https://github.com/AISYLE5/Umi-OCR">
     <img width="200" height="128" src="https://tupian.li/images/2022/10/27/icon---256.png" alt="Umi-OCR">
   </a>
 </p>
 
-<h1 align="center">Umi-OCR 文字识别工具</h1>
+<h1 align="center">Umi-OCR · PP-OCRv6 文字识别工具</h1>
 
 <p align="center">
-  <a href="https://github.com/hiroi-sora/Umi-OCR/releases/latest">
-    <img src="https://img.shields.io/github/v/release/hiroi-sora/Umi-OCR?style=flat-square" alt="Umi-OCR">
+  <a href="https://github.com/AISYLE5/Umi-OCR/releases">
+    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_x64-blue?style=flat-square" alt="PP-OCRv6 Windows x64">
   </a>
-  <a href="https://github.com/hiroi-sora/Umi-OCR/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/hiroi-sora/Umi-OCR?style=flat-square" alt="LICENSE">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/AISYLE5/Umi-OCR?style=flat-square" alt="LICENSE">
   </a>
-  <a href="#下载发行版">
-    <img src="https://img.shields.io/github/downloads/hiroi-sora/Umi-OCR/total?style=flat-square" alt="forks">
-  </a>
-  <a href="https://star-history.com/#hiroi-sora/Umi-OCR">
-    <img src="https://img.shields.io/github/stars/hiroi-sora/Umi-OCR?style=flat-square" alt="stars">
-  </a>
-  <a href="https://github.com/hiroi-sora/Umi-OCR/forks">
-    <img src="https://img.shields.io/github/forks/hiroi-sora/Umi-OCR?style=flat-square" alt="forks">
-  </a>
+
   <a href="https://hosted.weblate.org/engage/umi-ocr/">
     <img src="https://hosted.weblate.org/widget/umi-ocr/svg-badge.svg" alt="翻译状态">
   </a>
@@ -55,23 +47,25 @@
       更新日志
     </a>
     <span> • </span>
-    <a href="https://github.com/hiroi-sora/Umi-OCR/issues">
-      提交Bug
+    <a href="docs/PP-OCRv6.md">
+      模型与 GPU
     </a>
+    <span> • </span>
+    <a href="https://github.com/AISYLE5/Umi-OCR/issues">反馈问题</a>
   </h3>
 </div>
 <br>
 
 <div align="center">
   <strong>免费，开源，可批量的离线OCR软件</strong><br>
-  <sub>适用于 Windows7 x64 、Linux x64
-</div><br>
+  <sub>Windows x64 · CPU / DirectML GPU</sub>
+</div>
 
-- **免费**：本项目所有代码开源，完全免费。
-- **方便**：解压即用，离线运行，无需网络。
-- **高效**：自带高效率的离线OCR引擎，内置多种语言识别库。
-- **灵活**：支持命令行、HTTP接口等外部调用方式。
-- **功能**：截图OCR / 批量OCR / PDF识别 / 二维码 / 公式识别
+本项目基于 [Umi-OCR v2.1.5](https://github.com/hiroi-sora/Umi-OCR) 开发，使用 ONNX Runtime 在本地运行 PP-OCRv6。**当前版本为 v3.0.0。**
+
+- 截图、批量图片和扫描文档共用一套识别设置，也可通过命令行和 HTTP 接口调用。
+- 检测和识别各有 Tiny、Small、Medium 三档，支持自由组合。模型安装后可离线使用。
+- 默认使用 CPU，也可选择显卡加速。截图通知显示本次使用的设备和耗时。
 
 <p align="center"><img src="https://tupian.li/images/2023/11/19/65599097ab5f4.png" alt="1-标题-1.png" style="width: 80%;"></p>
 
@@ -79,6 +73,7 @@
 
 ## 目录
 
+- [模型安装、卸载与 GPU 设置](docs/PP-OCRv6.md)
 - [截图识别](#截图OCR)
   - [排版解析](#文本后处理) - 识别不同排版，按正确顺序输出文字
 - [批量识别](#批量OCR)
@@ -88,7 +83,7 @@
 - [全局设置](#全局设置)
 - [命令行调用](docs/README_CLI.md)
 - [HTTP接口](docs/http/README.md)
-- [构建项目（Windows、Linux）](#构建项目)
+- [构建项目（Windows x64）](#构建项目)
 
 ## 使用源码
 
@@ -96,45 +91,15 @@
 
 ## 下载发行版
 
-以下发布链接均长期维护，提供稳定版本的下载。
-
-- **蓝奏云** https://hiroi-sora.lanzoul.com/s/umi-ocr （国内推荐，免注册/无限速）
-- **GitHub** https://github.com/hiroi-sora/Umi-OCR/releases/latest
-- **Source Forge** https://sourceforge.net/projects/umi-ocr
-
-
-<details>
-<summary><b>•&nbsp;&nbsp;Scoop Installer</b>（点击展开）</summary>
-
-[Scoop](https://scoop.sh/) 是一款Windows下的命令行安装程序，可方便地管理多个应用。您可以先安装 Scoop ，再使用以下指令安装 `Umi-OCR` ：
-
-- 添加 `extras` 桶：
-```
-scoop bucket add extras
-```
-
-- （可选1）安装 Umi-OCR（自带 `Rapid-OCR` 引擎，兼容性好）：
-```
-scoop install extras/umi-ocr
-```
-
-- （可选2）安装 Umi-OCR（自带 `Paddle-OCR` 引擎，速度稍快）：
-```
-scoop install extras/umi-ocr-paddle
-```
-
-- 不要同时安装二者，快捷方式可能会被覆盖。但您可以额外导入 [插件](https://github.com/hiroi-sora/Umi-OCR_plugins) ，随时切换不同OCR引擎。
-
-</details>
-</br>
+下载 Windows x64 便携包 [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip)。ZIP 包含运行环境，模型按需下载。首次使用前请在设置页安装一组检测和识别模型，之后可离线使用。GitHub 自动生成的 Source code 压缩包仅含源码，运行前需要[构建](#构建项目)。
 
 ## 开始使用
 
-软件发布包下载为 `.7z` 压缩包或 `.7z.exe` 自解压包。自解压包可在没有安装压缩软件的电脑上，解压文件。
+1. 将便携包完整解压到可写的新目录，运行 `Umi-OCR.exe`。
+2. 打开「全局设置 → 文字识别」，检查默认的 Small 检测和识别模型。如果缺少文件，点击模型名并确认安装，或点击右侧「安装」。
+3. 打开「截图 OCR」进行识别。要启用 GPU，在「推理设备」中选择显卡。复制成功后，通知示例为「已复制到剪贴板 GPU 0.17s」。
 
-本软件无需安装。解压后，点击 `Umi-OCR.exe` 即可启动程序。
-
-遇到任何问题，请提 [Issue](https://github.com/hiroi-sora/Umi-OCR/issues) ，我会尽可能帮助你。
+详见[模型大小、离线安装和 GPU 回退说明](docs/PP-OCRv6.md)。
 
 ## 界面语言
 
@@ -158,7 +123,7 @@ Umi-OCR v2 由一系列灵活好用的**标签页**组成。您可按照自己�
 - 左侧的图片预览栏，可直接用鼠标划选复制。
 - 右侧的识别记录栏，可以编辑文字，允许划选多个记录复制。
 - 也支持在别处复制图片，粘贴到Umi-OCR进行识别。
-- 关于 [公式识别](https://github.com/hiroi-sora/Umi-OCR/issues/254) 功能
+- 上游讨论：[公式识别](https://github.com/hiroi-sora/Umi-OCR/issues/254)
 
 #### 文本后处理
 
@@ -243,7 +208,7 @@ Umi-OCR v2 由一系列灵活好用的**标签页**组成。您可按照自己�
 - 更改界面**语言**。Umi支持繁中、英语、日语等语言。
 - 切换界面**主题**。Umi拥有多个亮/暗主题。
 - 调整界面**文字的大小**和**字体**。
-- 切换OCR插件。
+- 在「文字识别」中管理 PP-OCRv6 模型和推理设备。下方的界面渲染设置仅影响界面显示。
 - **渲染器**：软件界面默认支持显卡加速渲染。如果在你的机器上出现截屏闪烁、UI错位的情况，请调整`界面和外观` → `渲染器` ，尝试切换到不同渲染方案，或关闭硬件加速。
 
 ## 调用接口：
@@ -257,28 +222,28 @@ Umi-OCR v2 由一系列灵活好用的**标签页**组成。您可按照自己�
 
 ### 各仓库：
 
-- [主仓库](https://github.com/hiroi-sora/Umi-OCR) 👈
+- [本分支仓库](https://github.com/AISYLE5/Umi-OCR)
+- [上游仓库](https://github.com/hiroi-sora/Umi-OCR)
 - [插件库](https://github.com/hiroi-sora/Umi-OCR_plugins)
 - [Windows 运行库](https://github.com/hiroi-sora/Umi-OCR_runtime_windows)
 - [Linux 运行库](https://github.com/hiroi-sora/Umi-OCR_runtime_linux)
 
 ### 工程结构：
 
-`**` 后缀表示本仓库(`主仓库`)包含的内容。
+`**` 后缀表示本仓库包含的内容。
 
 ```
 Umi-OCR
 ├─ Umi-OCR.exe
-├─ umi-ocr.sh
 └─ UmiOCR-data
    ├─ main.py **
-   ├─ version.py **
+   ├─ about.json **
    ├─ qt_res **
    │  └─ 项目qt资源，包括图标和qml源码
    ├─ py_src **
    │  └─ 项目python源码
    ├─ plugins
-   │  └─ 插件
+   │  └─ PP_OCRv6 **（引擎运行库及模型文件另行获取）
    └─ i18n **
       └─ 翻译文件
 ```
@@ -291,12 +256,7 @@ Windows PP-OCRv6 版使用 ONNX Runtime 在本地识别文字。
 
 ## 构建项目
 
-Windows PP-OCRv6 版支持在「全局设置 → 文字识别」中下载并切换 Tiny、Small、Medium。参见[安装和模型说明](docs/PP-OCRv6.md)。
-
-请跳转下述仓库，完成对应平台的开发/运行环境部署。
-
-- [Windows](https://github.com/hiroi-sora/Umi-OCR_runtime_windows)
-- [Linux](https://github.com/hiroi-sora/Umi-OCR_runtime_linux)
+请按[从源码构建](docs/PP-OCRv6.md#从源码构建)准备基础程序和运行环境。构建脚本支持预装全部六个模型，也可以在首次使用前从设置页按需安装。
 
 --- 
 
@@ -343,6 +303,8 @@ Umi-OCR 项目主要由作者 [hiroi-sora](https://github.com/hiroi-sora) 用业
 
 ## 开发计划
 
+以下列表包含上游项目的历史工作和规划。本分支的发布范围见[更新日志](CHANGE_LOG.md)。
+
 <details>
 <summary>已完成的工作</summary>
 
@@ -356,6 +318,7 @@ Umi-OCR 项目主要由作者 [hiroi-sora](https://github.com/hiroi-sora) 用业
 - 系统托盘菜单。
 - 文本块后处理（排版优化）。
 - 引擎内存清理。
+- PP-OCRv6 模型管理及 DirectML GPU 加速。
 - 软件界面多国语言。
 - 命令行模式。
 - Win7兼容。
@@ -397,7 +360,6 @@ Umi-OCR 项目主要由作者 [hiroi-sora](https://github.com/hiroi-sora) 用业
 - [ ] 排版解析之外的文本后处理模块（如保留数字、半全角字符转换、文本纠错）。
 - [ ] 关键接口函数添加事件触发方式。
 
-- 基于GPU的离线OCR。
 - 图片翻译
 - 离线翻译。
 - 固定区域识别。

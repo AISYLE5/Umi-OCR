@@ -1,4 +1,21 @@
-# 分支使用说明
+# Umi-OCR · PP-OCRv6 更新日志
+
+## [v3.0.0](https://github.com/AISYLE5/Umi-OCR/releases/tag/v3.0.0) · 2026-12-15
+
+基于上游 v2.1.5，面向 Windows x64。[ZIP 便携包](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) 包含运行环境，模型需在设置页按需安装。详见[安装与使用指南](docs/PP-OCRv6.md)。
+
+- 使用 ONNX Runtime 运行 PP-OCRv6。检测、识别各支持 Tiny、Small、Medium，可独立选择或跟随检测档位。
+- 在模型列表中安装和卸载模型。选择缺失的模型会先询问，安装时校验 SHA-256。切换后自动释放旧模型内存。
+- 新增 DirectML GPU 加速。显卡不可用或推理失败时，自动使用 CPU 重试并保留显卡偏好。
+- 截图通知和历史记录显示本次使用的设备和耗时。
+- 修复异常 Base64 输入可能阻塞后续任务、识别期间修改线程数导致设置与引擎不一致的问题。
+- **接口迁移**　图片和文档识别使用 `ocr.maxSideLen` 设置检测边长，默认 2048。模型和推理设备在全局设置中选择。
+
+---
+
+# 上游历史版本
+
+## 分支使用说明
 
 点击后续列表的版本号链接，可前往对应备份分支页面。
 
@@ -12,7 +29,7 @@
 git clone --single-branch --branch [分支名] https://github.com/hiroi-sora/Umi-OCR.git
 ```
 
-方法3：在本仓库手动下载指定分支的zip源码包。
+方法3：在上游仓库手动下载指定分支的zip源码包。
 
 `[分支名]` 可以是 `main` 、`release/2.0.0` 等，详见下方列表。
 

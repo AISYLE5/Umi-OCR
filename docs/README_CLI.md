@@ -1,4 +1,4 @@
-[Translate to English](https://github-com.translate.goog/hiroi-sora/Umi-OCR/blob/main/docs/README_CLI.md?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp)
+[Translate to English](https://github-com.translate.goog/AISYLE5/Umi-OCR/blob/main/docs/README_CLI.md?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp)
 
 - 命令行手册
 - [HTTP接口手册](http/README.md)
@@ -30,6 +30,8 @@
 > Umi-OCR 的配置文件是 `./UmiOCR-data/.settings` ，ini格式；软件界面上设置的参数将会保存到此文件。允许手动修改配置文件，然后使用 `--reload` 指令来重新加载该配置文件并刷新软件设置界面。
 
 ### OCR指令
+
+调用前请在「全局设置 → 文字识别」中[安装 PP-OCRv6 模型并选择设备](PP-OCRv6.md)。命令行识别不会自动下载缺少的模型。
 
 **鼠标截屏**：`umi-ocr --screenshot`
 

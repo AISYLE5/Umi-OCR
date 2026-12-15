@@ -24,7 +24,7 @@
 
 ## 1. 图片OCR：参数查询
 
-> 在不同的情况下（比如使用不同的OCR引擎插件）， **图片识别接口** 可以传入不同的参数。   
+> 模型和推理设备沿用[全局设置](../PP-OCRv6.md)。本次请求可用 `ocr.maxSideLen` 指定检测图像的边长限制。
 > 通过 **参数查询接口** ，可以获取所有参数的定义、默认值、可选值等信息。   
 > 你可以手动调用查询接口来确认信息，也可以通过查询接口返回的字典来自动化生成前端UI。   
 
@@ -44,40 +44,16 @@ URL：`/api/ocr/get_options`
 返回一个json字符串，记录 **图片OCR接口** 的参数定义。
 
 <details>
-<summary>以PaddleOCR引擎插件为例，返回值格式化后为：（点击展开）</summary>
+<summary>查看 PP-OCRv6 参数查询示例</summary>
 
 ```json
 {
-    "ocr.language": {
-        "title": "语言/模型库",
-        "optionsList": [
-            ["models/config_chinese.txt","简体中文"],
-            ["models/config_en.txt","English"],
-            ["models/config_chinese_cht(v2).txt","繁體中文"],
-            ["models/config_japan.txt","日本語"],
-            ["models/config_korean.txt","한국어"],
-            ["models/config_cyrillic.txt","Русский"]
-        ],
-        "type": "enum",
-        "default": "models/config_chinese.txt"
-    },
-    "ocr.cls": {
-        "title": "纠正文本方向",
-        "default": false,
-        "toolTip": "启用方向分类，识别倾斜或倒置的文本。可能降低识别速度。",
-        "type": "boolean"
-    },
-    "ocr.limit_side_len": {
+    "ocr.maxSideLen": {
         "title": "限制图像边长",
-        "optionsList": [
-            [960,"960 （默认）"],
-            [2880,"2880"],
-            [4320,"4320"],
-            [999999,"无限制"]
-        ],
-        "toolTip": "将边长大于该值的图片进行压缩，可以提高识别速度。可能降低识别精度。",
+        "default": 2048,
+        "optionsList": [[1024,"1024"],[2048,"2048"],[4096,"4096"],[8192,"8192"]],
         "type": "enum",
-        "default": 960
+        "advanced": false
     },
     "tbpu.parser": {
         "title": "排版解析方案",
@@ -135,9 +111,7 @@ URL：`/api/ocr/get_options`
 
 | 键                   | 默认值                        | 类型                                                                                                                                                                                                                 | 说明                                                                                                                                                                                          |
 | -------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ocr.language`       | `"models/config_chinese.txt"` | 枚举，可选值为字符串：`"models/config_chinese.txt"`、 `"models/config_en.txt"`、 `"models/config_chinese_cht(v2).txt"`、 `"models/config_japan.txt"`、 `"models/config_korean.txt"`、 `"models/config_cyrillic.txt"` | 语言/模型库：加载 `./UmiOCR-data/plugins/PaddleOCR-json/models`目录中的引擎配置文件，可切换不同语言的配置。**注意，此参数仅适用于PaddleOCR引擎插件！其他OCR引擎请自行调用参数查询接口获取。** |
-| `ocr.cls`            | `false`                       | 布尔，可选`true`/`false`                                                                                                                                                                                             | 纠正文本方向：填`true`时启用方向分类，识别倾斜或倒置的文本。可能降低识别速度。**注意，仅适用于PaddleOCR！**                                                                                   |
-| `ocr.limit_side_len` | `960`                         | 枚举，可选值为整数： `960`、 `2880`、 `4320`、 `999999`                                                                                                                                                              | 限制图像边长：将边长大于该值的图片进行压缩。较低的限制值可以提高识别速度，较高的限制可以提高大图的识别精度。**注意，仅适用于PaddleOCR！**                                                     |
+| `ocr.maxSideLen` | `2048` | 整数枚举，可选 `1024`、`2048`、`4096`、`8192` | 限制文字检测时的图像长边（像素）。超过限制的大图会缩小后再检测。 |
 | `tbpu.parser`        | `"multi_para"`                | 枚举，可选值为字符串：`"multi_para"`、 `"multi_line"`、 `"multi_none"`、 `"single_para"`、 `"single_line"`、 `"single_none"`、 `"single_code"`、 `"none"`                                                            | 排版解析方案：按什么方式，解析和排序图片中的文字块。可选值的含义请见上方折叠内容`tbpu.parser`块的`optionsList`。                                                                              |
 | `tbpu.ignoreArea`    | `[]`                          | 嵌套整数列表                                                                                                                                                                                                         | 忽略区域：处于任意一个忽略区域内的OCR文本块将被舍弃。每个忽略区域用矩形坐标`[[左上角x,y],[右下角x,y]]`表示，详细见下个段落。                                                                  |
 | `data.format`        | `"dict"`                      | 枚举，可选值为字符串： `dict`、 `text`                                                                                                                                                                               | 数据返回格式：返回值字典中，`["data"]` 按什么格式表示OCR结果数据。`dict`表示含有位置等信息的详细字典，`text`表示仅返回识别文本。                                                              |
@@ -160,9 +134,7 @@ URL：`/api/ocr/get_options`
 
 ```json
 {
-    "ocr.language": "models/config_chinese.txt",
-    "ocr.cls": true,
-    "ocr.limit_side_len": 4320,
+    "ocr.maxSideLen": 4096,
     "tbpu.parser": "multi_none",
     "data.format": "text",
     "tbpu.ignoreArea": [[[0,0],[100,50]], [[0,60],[200,120]]]
@@ -233,9 +205,7 @@ POST 参数示例：
 {
     "base64": "iVBORw0KGgoAAAAN……",
     "options": {
-        "ocr.language": "models/config_chinese.txt",
-        "ocr.cls": true,
-        "ocr.limit_side_len": 4320,
+        "ocr.maxSideLen": 4096,
         "tbpu.parser": "multi_none",
         "data.format": "text"
     }
