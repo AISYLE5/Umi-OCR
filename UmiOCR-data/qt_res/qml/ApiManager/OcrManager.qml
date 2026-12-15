@@ -5,8 +5,114 @@
 // qml的 api key 与 python api.ocr 中的字典要一致
 
 import QtQuick 2.15
+import PluginsConnector 1.0
 
 Item {
+    readonly property string modelPrefix: "ocr.PP_OCRv6."
+    property var installed: ({det: [], rec: []})
+    property var pending: null
+    property bool gpuSelected: false
+
+    function refreshModels() {
+        installed = downloader.installedModels("PP_OCRv6")
+        const controls = qmlapp.globalConfigs.compDict
+        for (const key of ["model", "recognizer"]) {
+            const control = controls[modelPrefix + key]
+            if (control) control.updateUI()
+        }
+    }
+
+    function modelAction(task, opt) {
+        const cfg = qmlapp.globalConfigs
+        const det = pending ? pending.model : cfg.getValue(modelPrefix + "model")
+        const size = opt[0] === "same" ? det : opt[0]
+        if (installed[task].indexOf(size) < 0) {
+            if (pending) {
+                const selected = task === "det" || pending.recognizer === "same" ? det : pending.recognizer
+                return selected === size ? {label: qsTr("安装中…")} : null
+            }
+            return {label: qsTr("安装"), colorKey: "yesColor",
+                    run: () => chooseModel(task === "det" ? "model" : "recognizer", opt[0], true)}
+        }
+        if (canUninstall(task, opt[0]))
+            return {label: qsTr("卸载"), colorKey: "noColor", run: () => uninstallModel(task, opt)}
+        return null
+    }
+
+    function canUninstall(task, size) {
+        if (pending || installed[task].indexOf(size) < 0) return false
+        const cfg = qmlapp.globalConfigs
+        const rec = cfg.getValue(modelPrefix + "recognizer")
+        const active = task === "rec" && rec !== "same" ? rec : cfg.getValue(modelPrefix + "model")
+        return size !== active
+    }
+
+    function uninstallModel(task, opt) {
+        const size = opt[0]
+        if (!canUninstall(task, size)) return
+        const kind = task === "det" ? qsTr("检测模型") : qsTr("识别模型")
+        const message = qsTr("永久删除 PP-OCRv6 %1 %2文件？文件不会进入回收站，再次使用时需重新下载。").arg(opt[1]).arg(kind)
+        qmlapp.popup.dialog(qsTr("卸载模型"), message, confirmed => {
+            if (!confirmed || !canUninstall(task, size)) return
+            const error = downloader.uninstallModel("PP_OCRv6", task, size)
+            refreshModels()
+            if (error) qmlapp.popup.message(qsTr("卸载失败"), error, "error")
+        }, "warning", {yesText: qsTr("永久删除")})
+    }
+
+    function chooseModel(field, size, installRequested=false) {
+        if (pending) {
+            refreshModels()
+            return
+        }
+        const cfg = qmlapp.globalConfigs
+        const choice = {model: cfg.getValue(modelPrefix + "model"),
+                        recognizer: cfg.getValue(modelPrefix + "recognizer")}
+        choice[field] = size
+        if (!installRequested) {
+            // 先恢复原选择，确认安装并校验成功后再保存新配置。
+            refreshModels()
+            const rec = choice.recognizer === "same" ? choice.model : choice.recognizer
+            const missing = []
+            if (installed.det.indexOf(choice.model) < 0)
+                missing.push(qsTr("%1 检测模型").arg(modelName(choice.model)))
+            if (installed.rec.indexOf(rec) < 0)
+                missing.push(qsTr("%1 识别模型").arg(modelName(rec)))
+            if (missing.length) {
+                const message = qsTr("%1尚未安装。是否下载并安装？安装完成后将自动切换。").arg(missing.join("、"))
+                qmlapp.popup.dialog(qsTr("安装模型"), message, confirmed => {
+                    if (confirmed) prepareChoice(choice)
+                }, "", {yesText: qsTr("安装"), noText: qsTr("取消")})
+                return
+            }
+        }
+        prepareChoice(choice)
+    }
+
+    function modelName(size) {
+        return size.charAt(0).toUpperCase() + size.slice(1)
+    }
+
+    function prepareChoice(choice) {
+        if (pending) return
+        pending = choice
+        refreshModels()
+        downloader.prepareOcr("PP_OCRv6", choice)
+    }
+
+    PluginsConnector {
+        id: downloader
+        onProgress: qmlapp.popup.simple("PP-OCRv6", message)
+        onPrepared: {
+            const choice = pending
+            pending = null
+            if (errorMessage)
+                qmlapp.popup.message(qsTr("模型下载失败"), errorMessage, "error")
+            else
+                applyConfigs(true, choice)
+            refreshModels()
+        }
+    }
 
     // 配置在python那边编写
     // 缓存全局配置，如引擎路径、账号密钥等
@@ -31,7 +137,7 @@ Item {
     // ========================= 【外部接口】 =========================
 
     // 应用更改，showSuccess=false时不显示成功提示
-    function applyConfigs(showSuccess=true) {
+    function applyConfigs(showSuccess=true, choice=null, threads=undefined) {
 
         // 成功应用修改之后的刷新函数
         function successUpdate() {
@@ -82,16 +188,28 @@ Item {
                 info[k] = allDict[k]
             }
         }
+        if (choice) {
+            for (const key of Object.keys(choice))
+                info[modelPrefix + key] = choice[key]
+        }
+        if (threads !== undefined)
+            info[modelPrefix + "numThread"] = threads
         // 将配置信息发送给py，然后验证操作是否成功
         const msg = qmlapp.msnConnector.callPy("ocr", "setApi", [nowKey, info])
 
         // 成功，写入记录
         if(msg.startsWith("[Success]")) {
+            if (choice) {
+                for (const key of Object.keys(choice))
+                    qmlapp.globalConfigs.setValue(modelPrefix + key, choice[key], true, true)
+            }
             apiKey = nowKey
+            gpuSelected = nowKey === "PP_OCRv6" && String(info[modelPrefix + "device"]).startsWith("gpu:")
             successUpdate()
             if(showSuccess) { // 显示弹窗
                 qmlapp.popup.simple(qsTr("文字识别接口应用成功"), qsTr("当前API为【%1】").arg(nowKey))
             }
+            return true
         }
         else {
             qmlapp.popup.message(qsTr("文字识别接口应用失败"), msg, "error")
@@ -141,6 +259,39 @@ Item {
     // 初始化1：传入python ocr信息，整理信息，返回全局配置字典
     function init1(options) {
         localOptions = {}
+        if (options.hasOwnProperty("PP_OCRv6")) {
+            installed = downloader.installedModels("PP_OCRv6")
+            const group = options.PP_OCRv6.global_options
+            group.model.refreshOptions = refreshModels
+            group.recognizer.refreshOptions = refreshModels
+            group.model.pendingValue = () => pending && pending.model
+            group.recognizer.pendingValue = () => pending && pending.recognizer
+            group.recognizer.optionText = opt => opt[0] === "same" ? qsTr("跟随检测") : opt[1]
+            group.model.optionAction = opt => modelAction("det", opt)
+            group.recognizer.optionAction = opt => modelAction("rec", opt)
+            group.model.selectOption = size => chooseModel("model", size)
+            group.recognizer.selectOption = size => chooseModel("recognizer", size)
+            group.numThread.visibleWhen = () => !gpuSelected
+            // 已保存的显卡暂时不可用时保留选择，防止枚举校验重置为 CPU。
+            group.device.missingOption = value => String(value).startsWith("gpu:")
+                ? [value, qsTr("GPU · 所选显卡不可用")] : null
+            group.device.selectOption = device => {
+                const cfg = qmlapp.globalConfigs
+                const key = modelPrefix + "device"
+                if (device !== cfg.getValue(key))
+                    applyConfigs(true, {device: device})
+                if (cfg.compDict[key]) cfg.compDict[key].updateUI()
+            }
+            if (Object.keys(options).length === 1) {
+                globalOptions.btns.btnsList.pop()
+                group.numThread.commitOnEditingFinished = true
+                group.numThread.onChanged = (value, old) => {
+                    if (old === undefined) return
+                    // 输入中间态不保存。引擎拒绝更新时由 Configs 恢复原值。
+                    if (value === null || !applyConfigs(false, null, value)) return true
+                }
+            }
+        }
         for (var key in options) {
             const gOpt = options[key].global_options
             const lOpt = options[key].local_options

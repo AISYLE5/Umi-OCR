@@ -141,7 +141,7 @@ class Mission:
         nowIndex = 0  # 当前处理的任务
         msnLen = len(msnList)
         condition = Condition()  # 线程同步器
-        endMsg = ""  # 任务结束的消息
+        endMsg = None  # 任务结束的消息
 
         def _onGet(msnInfo, msn, res):
             nonlocal nowIndex
@@ -150,8 +150,8 @@ class Mission:
 
         def _onEnd(msnInfo, msg):
             nonlocal endMsg
-            endMsg = msg
             with condition:  # 释放线程阻塞
+                endMsg = msg
                 condition.notify()
 
         def _pass(*x):
@@ -169,7 +169,8 @@ class Mission:
             endMsg = msnID
         else:  # 添加成功，线程阻塞，直到任务完成。
             with condition:
-                condition.wait()
+                # 输入错误等快速返回可能在进入等待前就已完成。
+                condition.wait_for(lambda: endMsg is not None)
         # 补充未完成的任务
         for i in range(nowIndex, msnLen):
             if "result" not in resList[i]:
@@ -195,8 +196,10 @@ class Mission:
             self._msnMutex.lock()  # 锁1 上锁
             dl = len(self._msnInfoDict)  # 任务字典长度
             if dl == 0:  # 任务字典已空
+                # 解锁前标记线程空闲，避免新任务入队时仍看到即将退出的线程。
+                self._taskFinish()
                 self._msnMutex.unlock()  # 锁1 解锁
-                break
+                return
 
             # 2. 任务调度，取一个任务
             if self._schedulingMode == "1111":  # 轮询
@@ -264,9 +267,6 @@ class Mission:
                 self._msnDictDel(dictKey)
                 self._msnMutex.unlock()  # 锁3 解锁
                 dictIndex -= 1  # 字典下标回退1位，下次执行正确的下一项
-
-        # 完成
-        self._taskFinish()
 
     def _msnDictDel(self, dictKey):  # 停止一组任务队列
         # 正常 删除任务队列项

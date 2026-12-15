@@ -225,7 +225,8 @@ TabPage {
         else {
             title = qsTr("识别失败")
         }
-        title += `  -  ${time}s`
+        if (res.inferenceDevice) title += " " + res.inferenceDevice
+        title += ` ${time}s`
         qmlapp.popup.simple(title, resText, simpleType)
     }
 

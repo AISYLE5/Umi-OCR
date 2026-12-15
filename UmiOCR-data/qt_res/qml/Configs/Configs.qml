@@ -234,6 +234,13 @@ Item {
                                 break
                             }
                         }
+                        if (!flag && config.missingOption) {
+                            const option = config.missingOption(val)
+                            if (option) {
+                                config.optionsList.push(option)
+                                flag = true
+                            }
+                        }
                         break
                     // 无需检查
                     case "var": // 任意
@@ -861,8 +868,15 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: parent.border.width
                     // anchors.rightMargin: parent.border.width
-                    onTextChanged: { // 对话框文本改变时设置值
-                        rootNumber.set(text)
+                    onTextChanged: {
+                        if (origin && origin.commitOnEditingFinished)
+                            rootNumber.check(text)
+                        else
+                            rootNumber.set(text)
+                    }
+                    onEditingFinished: {
+                        if (origin && origin.commitOnEditingFinished)
+                            rootNumber.set(text)
                     }
                 }
                 // 单位
@@ -893,10 +907,10 @@ Item {
                 optionsList = origin.optionsList
                 let model = []
                 let index = 0
-                const v = value()
+                const v = origin.pendingValue ? origin.pendingValue() || value() : value()
                 for(let i=0, l=optionsList.length; i<l; i++) {
                     const opt = optionsList[i]
-                    model.push(opt[1]) // 显示标题
+                    model.push(origin.optionText ? origin.optionText(opt) : opt[1])
                     if(v==opt[0]) {
                         index = i
                     }
@@ -912,13 +926,25 @@ Item {
 
             ComboBox {
                 id: comboBox
+                Connections {
+                    target: comboBox.popup
+                    function onAboutToShow() {
+                        if (origin && origin.refreshOptions)
+                            origin.refreshOptions()
+                    }
+                }
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.margins: 1
                 width: parent.width*0.5
                 model: []
-                onCurrentIndexChanged: set() // 数值刷新
+                onActivated: {
+                    if (origin.selectOption)
+                        origin.selectOption(optionsList[index][0])
+                    else
+                        set()
+                }
 
                 // 前景文字
                 contentItem: Text {
@@ -962,10 +988,12 @@ Item {
                 delegate: ItemDelegate {
                     width: comboBox.width
                     height: size_.line + size_.spacing
+                    property var option: optionsList[index]
                     Text {
                         text: modelData + (comboBox.currentIndex===index? " √":"")
                         anchors.left: parent.left
-                        anchors.right: parent.right
+                        anchors.right: optionActionText.left
+                        anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: size_.smallSpacing
                         anchors.rightMargin: size_.smallSpacing
                         font.pixelSize: size_.text
@@ -973,6 +1001,34 @@ Item {
                         font.bold: comboBox.currentIndex===index
                         color: comboBox.currentIndex===index? theme.textColor:theme.subTextColor
                         clip: true
+                    }
+                    Text {
+                        id: optionActionText
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        property var rowAction: option && origin.optionAction ? origin.optionAction(option) : null
+                        text: rowAction ? rowAction.label : ""
+                        visible: text.length > 0
+                        width: visible ? implicitWidth + 2 * size_.smallSpacing : 0
+                        height: parent.height
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: size_.text
+                        font.family: theme.fontFamily
+                        font.underline: actionMouse.containsMouse
+                        color: rowAction && rowAction.colorKey ? theme[rowAction.colorKey] : theme.subTextColor
+                        MouseArea {
+                            id: actionMouse
+                            anchors.fill: parent
+                            enabled: !!(parent.rowAction && parent.rowAction.run)
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const run = parent.rowAction.run
+                                comboBox.popup.close()
+                                run()
+                            }
+                        }
                     }
                     background: Rectangle {
                         color: theme.bgColor

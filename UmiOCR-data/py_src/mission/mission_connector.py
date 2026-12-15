@@ -14,6 +14,12 @@ MsnObjDict = {"ocr": MissionOCR}
 
 # 任务连接器类（不限制单例）
 class MissionConnector(QObject):
+    gpuError = Signal(str, arguments=["detail"])
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        MissionOCR.onGpuError = self.gpuError.emit
+
     # qml访问某个Python任务控制器的方法（同步）
     # qml调用ctrlKey的方法funcName，入参为列表（对应参数顺序），返回值为可变类型。
     @Slot(str, str, list, result="QVariant")

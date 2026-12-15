@@ -18,9 +18,10 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
     clip: true
-    // 这个选项是高级选项，且设置页未开启高级模式，则高度为0隐藏
-    height: (advanced&&!configs.advanced) ? 0 : (size_.line + size_.spacing)
-    visible: !(advanced&&!configs.advanced)
+    readonly property bool showOption: (!advanced || configs.advanced)
+                                       && (!origin || !origin.visibleWhen || origin.visibleWhen())
+    height: showOption ? (size_.line + size_.spacing) : 0
+    visible: showOption
 
     // 初始化
     Component.onCompleted: {

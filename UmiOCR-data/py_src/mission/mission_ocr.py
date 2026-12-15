@@ -35,6 +35,15 @@ class __MissionOcrClass(Mission):
         super().__init__()
         self._apiKey = ""  # 当前api类型
         self._api = None  # 当前引擎api对象
+        self.onGpuError = None
+
+    def _reportGpuError(self, msnInfo, message):
+        if self._apiKey != "PP_OCRv6" or self._api.options.get("device", "cpu") == "cpu":
+            return
+        # 同一批次只弹一次，逐项的错误仍由任务结果返回。
+        if self.onGpuError and not msnInfo.get("gpuErrorShown"):
+            msnInfo["gpuErrorShown"] = True
+            self.onGpuError(str(message))
 
     # ========================= 【重载】 =========================
 
@@ -75,6 +84,7 @@ class __MissionOcrClass(Mission):
         msg = self._api.start(startInfo)
         if msg.startswith("[Error]"):
             logger.error(f"OCR引擎启动失败： {msg}")
+            self._reportGpuError(msnInfo, msg[len("[Error]"):].strip())
             return msg  # 更新失败，结束该队列
         else:
             return ""  # 更新成功 TODO: continue
@@ -92,6 +102,14 @@ class __MissionOcrClass(Mission):
                 "code": 901,
                 "data": f"[Error] Unknown task type.\n【异常】未知的任务类型。\n{str(msn)[:100]}",
             }
+        if res["code"] not in (100, 101):
+            self._reportGpuError(msnInfo, res["data"])
+        elif msnInfo.get("reportDevice") and self._apiKey == "PP_OCRv6":
+            # 读取本次推理返回的执行提供程序，避免把设置值当作实际设备。
+            res["inferenceDevice"] = {
+                "DmlExecutionProvider": "GPU",
+                "CPUExecutionProvider": "CPU",
+            }.get(self._api.provider, "")
         # 任务成功时的后处理
         if res["code"] == 100:
             # 计算平均置信度
@@ -123,29 +141,28 @@ class __MissionOcrClass(Mission):
 
     def setApi(self, apiKey, info):  # 设置api
         # 成功返回 [Success] ，失败返回 [Error] 开头的字符串
-        self._apiKey = apiKey
-        info = self._dictShortKey(info)
-        # 如果api对象已启动，则先停止
-        if self._api:
-            self._api.stop()
-        # 获取新api对象
-        res = getApiOcr(apiKey, info)
-        # 失败
-        if isinstance(res, str):
-            self._apiKey = ""
-            self._api = None
-            return res
-        # 成功
-        else:
-            self._api = res
+        # 防止界面检查任务状态后又有新任务入队，在识别过程中释放模型。
+        self._msnMutex.lock()
+        try:
+            if self._msnInfoDict or self._msnPausedDict:
+                return "[Error] 请先完成或停止当前 OCR 任务后再切换模型。"
+            new_api = getApiOcr(apiKey, self._dictShortKey(info, apiKey))
+            if isinstance(new_api, str):
+                return new_api
+            if self._api:
+                self._api.stop()
+            self._apiKey = apiKey
+            self._api = new_api
             return "[Success]"
+        finally:
+            self._msnMutex.unlock()
 
     # 将字典中配置项的长key转为短key
     # 如： ocr.win32_PaddleOCR-json.path → path
-    def _dictShortKey(self, d):
+    def _dictShortKey(self, d, apiKey=None):
         newD = {}
         key1 = "ocr."
-        key2 = key1 + self._apiKey + "."
+        key2 = key1 + (apiKey or self._apiKey) + "."
         for k in d:
             if k.startswith(key2):
                 newD[k[len(key2) :]] = d[k]

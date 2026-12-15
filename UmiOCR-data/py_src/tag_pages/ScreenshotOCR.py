@@ -75,6 +75,7 @@ class ScreenshotOCR(Page):
             "onReady": self._onReady,
             "onGet": self._onGet,
             "onEnd": self._onEnd,
+            "reportDevice": True,
             "argd": configDict,
         }
         msnID = MissionOCR.addMissionList(msnInfo, msnList)

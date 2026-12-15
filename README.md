@@ -283,16 +283,15 @@ Umi-OCR
       └─ 翻译文件
 ```
 
-支持的离线OCR引擎：
-
-- [PaddleOCR-json](https://github.com/hiroi-sora/PaddleOCR-json)
-- [RapidOCR-json](https://github.com/hiroi-sora/RapidOCR-json)
+Windows PP-OCRv6 版使用 ONNX Runtime 在本地识别文字。
 
 运行环境框架：
 
 - [PyStand](https://github.com/skywind3000/PyStand) 定制版
 
 ## 构建项目
+
+Windows PP-OCRv6 版支持在「全局设置 → 文字识别」中下载并切换 Tiny、Small、Medium。参见[安装和模型说明](docs/PP-OCRv6.md)。
 
 请跳转下述仓库，完成对应平台的开发/运行环境部署。
 

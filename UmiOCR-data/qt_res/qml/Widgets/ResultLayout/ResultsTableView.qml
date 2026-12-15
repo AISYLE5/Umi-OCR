@@ -54,6 +54,8 @@ Item {
         if(res.title === undefined) {
             const t1 = res.time.toFixed(2)
             res.title = qsTr("耗时 %1").arg(t1)
+            if (res.inferenceDevice)
+                res.title = res.inferenceDevice + " | " + res.title
             if(res.score > 0) {
                 const t2 = res.score.toFixed(2)
                 res.title += " | "+qsTr("置信度 %1").arg(t2)

@@ -48,7 +48,10 @@ Window {
         // 普通全局单例
         TabViewManager { id: tab }  // 标签页逻辑管理器
         ImageManager { id: imageManager }  // 图片管理器
-        MissionConnector { id: msnConnector } // 任务连接器
+        MissionConnector {
+            id: msnConnector
+            onGpuError: qmlapp.popup.message(qsTr("GPU 模式识别失败"), detail, "error")
+        }
         PubSub { id: pubSub } // 全局事件发布/订阅
         KeyMouseConnector { id:keyMouse } // 鼠标/键盘
         UtilsConnector { id:utilsConnector } // 通用连接器

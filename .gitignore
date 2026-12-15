@@ -29,6 +29,9 @@ UmiOCR-data/site-packages*
 UmiOCR-data/runtime
 UmiOCR-data/lib
 UmiOCR-data/plugins/*/
+!UmiOCR-data/plugins/PP_OCRv6/
+UmiOCR-data/plugins/PP_OCRv6/engine/
+UmiOCR-data/plugins/PP_OCRv6/models/
 UmiOCR-data/temp
 UmiOCR-data/temp_doc
 # 允许运行环境压缩包
