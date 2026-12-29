@@ -31,11 +31,12 @@ SOFTWARE.
 
 """
 ======================================================
-========== Umi-OCR Windows 运行环境初始化入口 ==========
+========== Umi-OCR 运行环境初始化入口 ==========
 ======================================================
 
 说明：
-本文件负责 Windows + PyStand 运行环境的初始化，主要涉及：
+Linux 由 Umi-OCR.sh 选择虚拟环境和 Qt 平台插件。
+Windows + PyStand 运行环境的初始化主要涉及：
 - 创建底层弹窗接口 os.MessageBox
 - 重定向标准输入输出流
 - 指定工作目录为 "/UmiOCR-data"
@@ -57,6 +58,9 @@ import subprocess
 
 
 def MessageBox(msg, type_="error"):
+    if sys.platform.startswith("linux"):
+        print(msg, file=sys.stderr)
+        return 0
     # 软件中如遇到错误，会优先用QT弹窗来警示。
     # 但一些异常可能触发太早或导致QT事件循环崩溃。
     # 因此 os.MessageBox() 是用于报告错误的最后防线。
@@ -90,6 +94,9 @@ os.MessageBox = MessageBox
 
 def initRuntimeEnvironment():
     """初始化运行环境"""
+    if sys.platform.startswith("linux"):
+        os.chdir(os.path.dirname(os.path.abspath(__file__)))
+        return
 
     # 尝试获取控制台的输出对象
     try:
@@ -134,14 +141,17 @@ if __name__ == "__main__":
         )
         msg = f"Failed to initialize running environment!\n\n{err}\n\nSave the log file to: {Logs_Dir}"
         MessageBox(msg)
-        sys.exit(0)
+        sys.exit(1)
     try:
         # 获取 pystand.exe 记录的程序入口环境变量
         app_path = os.environ.get("PYSTAND", "")
         # 启动正式入口
         from py_src.run import main
 
-        main(app_path=app_path, engineAddImportPath="./site-packages/PySide2/qml")
+        if sys.platform.startswith("linux"):
+            main(app_path=os.environ.get("UMI_OCR_LAUNCHER", "../dev-tools/linux/Umi-OCR.sh"))
+        else:
+            main(app_path=app_path, engineAddImportPath="./site-packages/PySide2/qml")
     except Exception:
         err = traceback.format_exc()
         from py_src.imports.umi_log import logger, Logs_Dir
@@ -153,4 +163,4 @@ if __name__ == "__main__":
         )
         msg = f"Failed to startup main program!\n\n{err}\n\nSave the log file to: {Logs_Dir}"
         MessageBox(msg)
-        sys.exit(0)
+        sys.exit(1)

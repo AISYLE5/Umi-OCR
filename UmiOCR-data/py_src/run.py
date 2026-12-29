@@ -67,7 +67,12 @@ def runQml(engineAddImportPath):
     app_opengl.initOpengl()
 
     # ==================== 2. 启动qt ====================
-    qtApp = QGuiApplication(sys.argv)
+    if sys.platform.startswith("linux"):
+        # 没有原生托盘或菜单时，Qt Labs Platform 需要 Widgets 后备实现。
+        from PySide2.QtWidgets import QApplication
+        qtApp = QApplication(sys.argv)
+    else:
+        qtApp = QGuiApplication(sys.argv)
     qtApp.setApplicationName(UmiAbout["name"])
     qtApp.setOrganizationName(UmiAbout["authors"][0]["name"])
     qtApp.setOrganizationDomain(UmiAbout["url"]["home"])
@@ -148,5 +153,4 @@ def main(app_path, engineAddImportPath=""):
     pre_configs.readConfigs()  # 初始化预配置项
     if not initCmd():  # 初始化命令行，如果已有Umi-OCR在运行则结束运行
         sys.exit(0)
-    runQml(engineAddImportPath)  # 启动qml
-    sys.exit(0)
+    sys.exit(runQml(engineAddImportPath))  # 启动qml

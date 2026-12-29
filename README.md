@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/AISYLE5/Umi-OCR/releases">
-    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_x64-blue?style=flat-square" alt="PP-OCRv6 Windows x64">
+    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_%7C_Linux-blue?style=flat-square" alt="PP-OCRv6 Windows / Linux">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/github/license/AISYLE5/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -58,7 +58,7 @@
 
 <div align="center">
   <strong>免费，开源，可批量的离线OCR软件</strong><br>
-  <sub>Windows x64 · CPU / DirectML GPU</sub>
+  <sub>Windows x64 · CPU / DirectML GPU　|　Linux x86_64 · CPU / WebGPU (实验性)</sub>
 </div>
 
 本项目基于 [Umi-OCR v2.1.5](https://github.com/hiroi-sora/Umi-OCR) 开发，使用 ONNX Runtime 在本地运行 PP-OCRv6。**当前版本为 v3.0.0。**
@@ -83,7 +83,8 @@
 - [全局设置](#全局设置)
 - [命令行调用](docs/README_CLI.md)
 - [HTTP接口](docs/http/README.md)
-- [构建项目（Windows x64）](#构建项目)
+- [Linux 安装与运行](docs/Linux.md)
+- [构建项目（Windows / Linux）](#构建项目)
 
 ## 使用源码
 
@@ -91,13 +92,16 @@
 
 ## 下载发行版
 
-下载 Windows x64 便携包 [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip)。ZIP 包含运行环境，模型按需下载。首次使用前请在设置页安装一组检测和识别模型，之后可离线使用。GitHub 自动生成的 Source code 压缩包仅含源码，运行前需要[构建](#构建项目)。
+**Linux x86_64** 可按 [Linux 构建说明](docs/Linux.md#构建便携版) 生成 `Umi-OCR_v3.0.0_linux-x86_64_webgpu_portable.tar.gz`。便携包内置 Python、Qt、OCR 引擎和 Tiny 模型，首次启动即可离线识别。
+
+**Windows x64** 下载便携包 [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip)。ZIP 包含运行环境，模型按需下载。首次使用前请在设置页安装一组检测和识别模型，之后可离线使用。GitHub 自动生成的 Source code 压缩包仅含源码，运行前需要[构建](#构建项目)。
 
 ## 开始使用
 
-1. 将便携包完整解压到可写的新目录，运行 `Umi-OCR.exe`。
-2. 首次启动时，在引导窗口分别选择 PP-OCRv6 检测模型和识别模型，点击「下载并启用」。也可以选择「稍后再说」，再到「全局设置 → 文字识别」中安装。
-3. 打开「截图 OCR」进行识别。要启用 GPU，在「推理设备」中选择显卡。复制成功后，通知示例为「已复制到剪贴板 GPU 0.17s」。
+1. 将便携包完整解压到可写的新目录，Windows 运行 `Umi-OCR.exe`，Linux 运行根目录的 `./Umi-OCR.sh`。
+2. Linux 便携版已启用 Tiny 检测和识别模型。若首次启动时提示选择模型，在引导窗口分别选择 PP-OCRv6 检测模型和识别模型，点击「下载并启用」。也可以选择「稍后再说」，再到「全局设置 → 文字识别」中安装。
+3. 打开「截图 OCR」进行识别。Wayland 用户在系统截图界面框选并确认。
+4. 默认使用 CPU。可在「全局设置 → 文字识别 → 推理设备」中选择 Windows DirectML 显卡或 [Linux WebGPU（实验性）](docs/Linux.md#webgpu-推理)。Linux 自动模式按独立显卡、集成显卡、CPU 的顺序尝试，软件渲染器仅可手动选择。
 
 详见[模型大小、离线安装和 GPU 回退说明](docs/PP-OCRv6.md)。
 
@@ -234,7 +238,8 @@ Umi-OCR v2 由一系列灵活好用的**标签页**组成。您可按照自己�
 
 ```
 Umi-OCR
-├─ Umi-OCR.exe
+├─ Umi-OCR.exe（Windows）
+├─ dev-tools/linux/Umi-OCR.sh **（Linux 源码入口，打包后位于便携包根目录）
 └─ UmiOCR-data
    ├─ main.py **
    ├─ about.json **
@@ -248,15 +253,17 @@ Umi-OCR
       └─ 翻译文件
 ```
 
-Windows PP-OCRv6 版使用 ONNX Runtime 在本地识别文字。
+Windows 和 Linux 均使用 ONNX Runtime 在本地识别文字。
 
-运行环境框架：
+Windows 运行环境框架：
 
 - [PyStand](https://github.com/skywind3000/PyStand) 定制版
 
 ## 构建项目
 
-请按[从源码构建](docs/PP-OCRv6.md#从源码构建)准备基础程序和运行环境。构建脚本支持预装全部六个模型，也可以在首次使用前从设置页按需安装。
+**Linux x86_64** 参见[从源码运行](docs/Linux.md#从源码运行)和[构建便携版](docs/Linux.md#构建便携版)。
+
+**Windows x64** 请按[从源码构建](docs/PP-OCRv6.md#从源码构建)准备基础程序和运行环境。构建脚本支持预装全部六个模型，也可以在首次使用前从设置页按需安装。
 
 --- 
 
@@ -318,7 +325,7 @@ Umi-OCR 项目主要由作者 [hiroi-sora](https://github.com/hiroi-sora) 用业
 - 系统托盘菜单。
 - 文本块后处理（排版优化）。
 - 引擎内存清理。
-- PP-OCRv6 模型管理及 DirectML GPU 加速。
+- PP-OCRv6 模型管理、Windows DirectML 和 Linux WebGPU（实验性）加速。
 - 软件界面多国语言。
 - 命令行模式。
 - Win7兼容。

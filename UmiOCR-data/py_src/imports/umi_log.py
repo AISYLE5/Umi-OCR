@@ -263,8 +263,3 @@ def change_save_log_level(levelname):
         return True
     logger.error(f"设置保存日志级别 {levelname} 失败。")
     return False
-
-
-# 打开日志保存目录
-def open_logs_dir():
-    os.startfile(Logs_Dir)

@@ -294,6 +294,8 @@ Item {
             group.model.selectOption = size => chooseModel("model", size)
             group.recognizer.selectOption = size => chooseModel("recognizer", size)
             group.numThread.visibleWhen = () => !gpuSelected
+            if (UmiAbout.app.system === "linux")
+                group.device.wideOptions = true
             // 已保存的显卡暂时不可用时保留选择，防止枚举校验重置为 CPU。
             group.device.missingOption = value => String(value).startsWith("gpu:")
                 ? [value, qsTr("GPU · 所选显卡不可用")] : null

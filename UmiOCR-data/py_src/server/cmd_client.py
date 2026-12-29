@@ -93,6 +93,10 @@ def _clip(text):
             finally:
                 os.unlink(temp_file_name)  # 删除临时文件
             print("\nSuccess copy to clipboard.")
+        elif os_type == "Linux":
+            cmd = ["wl-copy"] if os.getenv("WAYLAND_DISPLAY") else ["xclip", "-selection", "clipboard"]
+            subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+            print("\nSuccess copy to clipboard.")
         else:
             print(f"[Error] clip unsupported OS: {os_type}")
     except Exception as e:
@@ -101,7 +105,7 @@ def _clip(text):
 
 
 # 跨进程发送指令
-def _sendCmd(argv):
+def _sendCmd(argv, starting=False):
     port = pre_configs.getValue("server_port")  # 记录的端口号
     url = f"http://127.0.0.1:{port}/argv"  # argv，指令列表接口
     errStr = f"Umi-OCR 已在运行，HTTP跨进程传输指令失败。\n[Error] Umi-OCR is already running, HTTP cross process transmission instruction failed.\n{url}"
@@ -118,7 +122,13 @@ def _sendCmd(argv):
         # response = urllib.request.urlopen(req)
         # 创建一个不使用代理的 opener ，发送请求
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        response = opener.open(req)
+        try:
+            response = opener.open(req)
+        except urllib.error.URLError as exc:
+            # 启动时 PID 先于 HTTP 服务写入。仅在连接被拒时重试，避免重复执行指令。
+            if starting and isinstance(exc.reason, ConnectionRefusedError):
+                return False
+            raise
         if response.status == 200:
             res = response.read().decode("utf-8")
         else:
@@ -133,6 +143,7 @@ def _sendCmd(argv):
     _output(argv, "--output_append", "a", res)
     if "--clip" in argv:
         _clip(res)
+    return True
 
 
 # 启动新进程，并发送指令
@@ -151,8 +162,8 @@ def _newSend(argv):
         time.sleep(0.5)  # 每次等待时间
         pre_configs.readConfigs()  # 重新读取预配置
         if _isMultiOpen():  # 检测新进程是否启动
-            _sendCmd(argv)  # 发送指令
-            return
+            if _sendCmd(argv, starting=True):
+                return
     print(
         "服务进程初始化失败，等待时间超时。\n[Error] The service process initialization failed and the waiting time timed out."
     )

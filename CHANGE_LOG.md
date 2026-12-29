@@ -1,5 +1,12 @@
 # Umi-OCR · PP-OCRv6 更新日志
 
+## 未发布
+
+- 新增 [Linux x86_64 便携版](docs/Linux.md)，解压后运行 `./Umi-OCR.sh`。内置 Python、Qt、OCR 引擎及 Tiny 检测和识别模型，首次启动即可离线识别。
+- 支持通过 Wayland 桌面截图门户交互选区，在 X11 下使用应用内截图。Linux 命令行支持将识别结果复制到剪贴板。
+- Linux 默认使用 CPU，新增实验性 WebGPU 推理。可按名称和类型选择 Vulkan 设备。自动模式依次尝试独立显卡、集成显卡和 CPU，软件渲染器仅可手动选择。
+- 已在 Ubuntu 26.04 虚拟机验证 CPU 推理、WebGPU 软件渲染和自动回退。物理显卡加速仍待真机验证。
+
 ## [v3.0.0](https://github.com/AISYLE5/Umi-OCR/releases/tag/v3.0.0) · 2026-12-15
 
 基于上游 v2.1.5，面向 Windows x64。[ZIP 便携包](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) 包含运行环境，模型需在设置页按需安装。详见[安装与使用指南](docs/PP-OCRv6.md)。

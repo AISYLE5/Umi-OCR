@@ -1,8 +1,12 @@
-# PP-OCRv6 使用指南 · Windows x64
+# PP-OCRv6 使用指南 · Windows x64 与 Linux x86_64
 
 本指南适用于 Umi-OCR v3.0.0。本分支使用 ONNX Runtime 在本地运行 PaddlePaddle 官方 PP-OCRv6 模型。
 
 ## 首次使用
+
+**Linux x86_64** 按 [Linux 安装与运行](Linux.md) 解压并运行 `./Umi-OCR.sh`。便携版已启用两项 Tiny 模型，可直接离线识别。切换模型和配置设备的步骤见下文。
+
+**Windows x64**
 
 1. 下载 Windows x64 便携包 [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip)，完整解压到可写目录。升级时建议使用新目录，保留旧版以便回退。
 2. 运行 `Umi-OCR.exe`。当前源码版首次启动时，如果尚未选齐模型，会显示「选择 PP-OCRv6 模型」。未下载的模型不会被预选。分别选择检测模型和识别模型，点击「下载并启用」。只会下载缺少的文件。
@@ -45,12 +49,15 @@ UmiOCR-data/plugins/PP_OCRv6/models/
 在「全局设置 → 文字识别 → 推理设备」选择 CPU 或具体显卡。「界面和外观」中的渲染器仅控制界面绘制。
 
 - **CPU**　线程数默认为 4。按回车或离开输入框后应用。有运行中或已暂停的任务时会保留原值。
-- **GPU**　选择显卡后，下次识别使用 DirectML 加速。线程数选项隐藏。图像预处理和部分辅助计算仍会使用 CPU。
-- **自动回退**　显卡不可用、初始化失败或推理报错时，引擎会改用 CPU，沿用 CPU 线程设置。显卡偏好会保留，重新启动引擎时再次尝试 GPU。
+- **Windows DirectML**　选择显卡后，下次识别使用 DirectML 加速。图像预处理和部分辅助计算仍会使用 CPU。
+- **Linux WebGPU（实验性）**　自动选择优先使用独立显卡，其次是集成显卡。软件渲染器和虚拟显卡仅可手动选择。详见 [设备选择和验证范围](Linux.md#webgpu-推理)。
+- **自动回退**　手动指定的设备不可用，或自动模式下所有候选显卡均不可用时，引擎会使用 CPU，沿用 CPU 线程设置。显卡偏好会保留，重新启动引擎时再次尝试 GPU。
 
 ### 如何确认本次截图用了哪种设备？
 
 复制成功后查看通知，也可以在截图历史记录中查看设备和耗时。以下时间仅为格式示例。
+
+Linux 截图历史会标出 WebGPU 设备类型。`WebGPU · 软件渲染` 表示通过 CPU 运行 WebGPU，无法据此确认物理显卡加速。
 
 | 通知 | 含义 |
 | --- | --- |
@@ -68,6 +75,8 @@ UmiOCR-data/plugins/PP_OCRv6/models/
 参阅[命令行手册](README_CLI.md)、[图片识别接口](http/api_ocr.md)和[文档识别接口](http/api_doc.md)。
 
 ## 从源码构建
+
+Linux 请参阅[构建便携版](Linux.md#构建便携版)。以下步骤适用于 Windows。
 
 准备 Windows x64、Windows PowerShell 5.1 或 PowerShell 7、Python 3.13、uv 和一份已解压的 Umi-OCR 2.1.5 程序。
 将解压后的程序目录放到仓库根目录下的 `Temp/BaseRuntime`，确保其中直接包含 `Umi-OCR.exe`、`UmiOCR-data/runtime` 和 `UmiOCR-data/site-packages`。

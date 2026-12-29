@@ -31,8 +31,8 @@ TabPage {
     // 截图完毕
     function screenshotEnd(clipID) {
         popMainWindow()
-        if(!clipID) { // 截图取消
-            tabPage.callPy("ocrImgID", undefined, undefined)
+        if(!clipID || clipID.startsWith("[")) { // 截图取消或失败
+            tabPage.callPy("ocrImgID", clipID, undefined)
             return
         }
         const configDict = configsComp.getValueDict()

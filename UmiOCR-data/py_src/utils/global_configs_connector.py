@@ -9,7 +9,7 @@ from ..platform import Platform
 from .pre_configs import getErrorStr
 from ..server import web_server
 from ..server.cmd_server import CmdActuator
-from umi_log import change_save_log_level, open_logs_dir
+from umi_log import change_save_log_level, Logs_Dir
 
 
 class GlobalConfigsConnector(QObject):
@@ -54,7 +54,7 @@ class GlobalConfigsConnector(QObject):
     # 打开日志保存目录
     @Slot()
     def open_logs_dir(self):
-        open_logs_dir()
+        Platform.startfile(Logs_Dir)
 
     # 启动web服务器，传入qml对象及回调函数名。
     @Slot("QVariant", str, str, result=int)

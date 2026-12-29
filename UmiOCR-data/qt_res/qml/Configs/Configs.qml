@@ -935,7 +935,7 @@ Item {
             ComboBox_ {
                 id: comboBox
                 placeholder: origin && origin.placeholder || ""
-                popup.width: origin && origin.optionSize
+                popup.width: origin && origin.wideOptions ? parent.width : origin && origin.optionSize
                              ? Math.max(comboBox.width, Math.min(mainWindowRoot.width - size_.line * 2, size_.line * 21)) : comboBox.width
                 popup.x: comboBox.width - comboBox.popup.width
                 Connections {
@@ -949,7 +949,7 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.margins: 1
-                width: parent.width*0.5
+                width: parent.width * (origin && origin.wideOptions ? 0.68 : 0.5)
                 model: []
                 onActivated: {
                     if (origin.selectOption)
@@ -970,7 +970,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: size_.smallSpacing
                         anchors.rightMargin: size_.smallSpacing
-                        font.pixelSize: origin.optionSize && parent.width < size_.line * 20 ? size_.smallText : size_.text
+                        font.pixelSize: origin.wideOptions || (origin.optionSize && parent.width < size_.line * 20) ? size_.smallText : size_.text
+                        elide: origin.wideOptions ? Text.ElideMiddle : Text.ElideNone
                         font.family: theme.fontFamily
                         font.bold: comboBox.currentIndex===index
                         color: comboBox.currentIndex===index? theme.textColor:theme.subTextColor

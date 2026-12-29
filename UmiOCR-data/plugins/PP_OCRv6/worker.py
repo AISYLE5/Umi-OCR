@@ -1,4 +1,4 @@
-"""PP-OCRv6 CPU / DirectML 推理。标准输出仅用于逐行 JSON 通信。"""
+"""PP-OCRv6 CPU / DirectML / WebGPU 推理。标准输出仅用于逐行 JSON 通信。"""
 import base64
 import json
 import sys
@@ -114,12 +114,34 @@ def decode_line(probs, box, keys):
                 "text": "".join(keys[i] for i in ids[keep])}
 
 
+@cache
+def webgpu_device():
+    import onnxruntime_ep_webgpu as webgpu
+
+    ort.register_execution_provider_library("umi_webgpu", webgpu.get_library_path())
+    for device in ort.get_ep_devices():
+        if device.ep_name == webgpu.get_ep_name():
+            return device
+    raise RuntimeError("未找到 WebGPU 设备，请检查 Vulkan 驱动。")
+
+
 def sessions(config, gpu):
     options = ort.SessionOptions()
     options.add_session_config_entry("session.set_denormal_as_zero", "1")
     if gpu is None:
         options.intra_op_num_threads = config["threads"]
         providers = ["CPUExecutionProvider"]
+    elif gpu == "webgpu":
+        from vulkan_devices import select_adapter
+        selected = select_adapter(config["adapter"], automatic=config["automatic"])
+        config["selected"] = {"name": selected.name, "kind": selected.kind, "key": selected.key}
+        settings = {"powerPreference": "high-performance", "adapterIndex": "0"}
+        device = webgpu_device()
+        options.intra_op_num_threads = config["threads"]
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        # 动态图片尺寸不能使用静态图捕获。两个模型共用 Dawn 的默认设备。
+        options.add_provider_for_devices([device], settings)
+        providers = None
     else:
         if "DmlExecutionProvider" not in ort.get_available_providers():
             raise RuntimeError("当前推理引擎无法加载 DirectML，请检查显卡驱动和引擎安装。")
@@ -135,8 +157,10 @@ def sessions(config, gpu):
             # 由调用方统一切换两个模型，避免 ORT 单独切换其中一个。
             session = ort.InferenceSession(config["paths"][key], options,
                                            providers=providers, enable_fallback=False)
-            if gpu is not None and session.get_providers()[0] != "DmlExecutionProvider":
-                raise RuntimeError("未能启用 DirectML")
+            if gpu is not None:
+                expected = device.ep_name if gpu == "webgpu" else "DmlExecutionProvider"
+                if session.get_providers()[0] != expected:
+                    raise RuntimeError(f"未能启用 {expected}")
             pair.append(session)
         except Exception as exc:
             raise RuntimeError(f"{label}模型加载失败：{error_text(exc)}") from exc
@@ -146,7 +170,7 @@ def sessions(config, gpu):
 def infer(image, pair, limit, threshold, keys):
     boxes = detect(image, pair[0], limit, threshold)
     rows = [None] * len(boxes)
-    gpu = pair[1].get_providers()[0] == "DmlExecutionProvider"
+    gpu = pair[1].get_providers()[0] in ("DmlExecutionProvider", "WebGpuExecutionProvider")
     # 全图只按原有补齐宽度分组，按批裁剪，避免缓存整页像素或额外补宽。
     groups = {}
     for i, box in enumerate(boxes):
@@ -172,9 +196,10 @@ def main():
     gpu = config.get("gpu")
     try:
         pair = sessions(config, gpu)
-    except Exception:
-        if gpu is None:
+    except Exception as exc:
+        if gpu is None or gpu == "webgpu":
             raise
+        print(f"{gpu} 初始化失败，切换到 CPU：{error_text(exc)}", file=sys.stderr)
         gpu = None
         pair = sessions(config, None)
     paths = config["paths"]
@@ -183,7 +208,8 @@ def main():
     if pair[1].get_outputs()[0].shape[-1] != len(keys):
         raise ValueError("识别字典与模型不匹配")
     threshold = 0.4 if paths["det"].endswith("_tiny.onnx") else 0.45
-    send({"code": 100, "provider": pair[0].get_providers()[0]})
+    send({"code": 100, "provider": pair[0].get_providers()[0],
+          "adapter": config.get("selected") if gpu == "webgpu" else None})
     for line in sys.stdin.buffer:
         try:
             raw = base64.b64decode(line.strip(), validate=True)
@@ -193,14 +219,19 @@ def main():
                 raise ValueError("无法解码图片")
             try:
                 rows = infer(image, pair, config["limit"], threshold, keys)
-            except Exception:
+            except Exception as exc:
                 if gpu is None:
                     raise
+                if gpu == "webgpu":
+                    send({"code": 902, "data": error_text(exc)})
+                    return
+                print(f"{gpu} 推理失败，切换到 CPU：{error_text(exc)}", file=sys.stderr)
                 pair = sessions(config, None)
                 gpu = None
                 rows = infer(image, pair, config["limit"], threshold, keys)
             send({"code": 100 if rows else 101, "data": rows or "",
-                  "provider": pair[0].get_providers()[0]})
+                  "provider": pair[0].get_providers()[0],
+                  "adapter": config.get("selected") if gpu == "webgpu" else None})
         except Exception as exc:
             send({"code": 901, "data": error_text(exc)})
 

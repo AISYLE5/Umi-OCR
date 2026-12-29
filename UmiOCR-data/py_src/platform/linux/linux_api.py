@@ -21,9 +21,9 @@ class _Shortcut:
         # 开始菜单
         if position == "startMenu":
             return Qsp.writableLocation(Qsp.ApplicationsLocation)
-        # 开机自启 TODO
-        elif position == "startup":
-            raise ValueError("Linux 暂不支持自动添加开机自启。请手动设置。")
+        if position == "startup":
+            return os.path.join(Qsp.writableLocation(Qsp.GenericConfigLocation), "autostart")
+        raise ValueError(position)
 
     # 创建快捷方式，返回成功与否的字符串。position取值：
     # desktop 桌面
@@ -31,8 +31,6 @@ class _Shortcut:
     # startup 开机自启
     @staticmethod
     def createShortcut(position):
-        if position == "startup":  # TODO
-            return "[Warning] Linux 暂不支持自动添加开机自启。请手动设置。\nAutomatically adding startup functions is not supported at this time. Please set it manually."
         try:
             lnkName = UmiAbout["name"]
             appPath = UmiAbout["app"]["path"]
@@ -41,6 +39,7 @@ class _Shortcut:
                 return f"[Error] 未找到程序入口文件。请尝试手动创建快捷方式。\n[Error] Umi-OCR app path not exist. Please try creating a shortcut manually.\n\n{appPath}"
 
             lnkPathBase = _Shortcut._getPath(position)
+            os.makedirs(lnkPathBase, exist_ok=True)
             lnkPathBase = os.path.join(lnkPathBase, lnkName)
             lnkPath = lnkPathBase + ".desktop"
             i = 1
@@ -51,19 +50,21 @@ class _Shortcut:
             return f"[Error] 无法获取应用信息。\n[Error] Unable to obtain application information.\n\n{e}"
 
         # 快捷方式 文件内容
-        desktop_entry = f"""
-[Desktop Entry]
-Version={UmiAbout["version"]["string"]}
+        executable = appPath.replace("%", "%%")
+        for char in '\\"$`':
+            executable = executable.replace(char, "\\" + char)
+        executable = executable.replace("\\", "\\\\")
+        desktop_entry = f"""[Desktop Entry]
+Version=1.0
 Type=Application
 Name={lnkName}
-Exec={appPath}
-Path={appDir}
+Exec="{executable}"
 Icon={appDir}/UmiOCR-data/qt_res/images/icons/umiocr.ico
 Terminal=false
 """
 
         try:
-            with open(lnkPath, "w") as f:
+            with open(lnkPath, "x", encoding="utf-8") as f:
                 f.write(desktop_entry)
             os.chmod(lnkPath, 0o755)  # 赋予执行权限
             logger.info(f"创建快捷方式： {lnkPath}")
@@ -82,6 +83,8 @@ Terminal=false
             return 0
 
         num = 0
+        if not os.path.isdir(lnkDir):
+            return num
         for fileName in os.listdir(lnkDir):
             try:
                 lnkPath = os.path.join(lnkDir, fileName)
@@ -124,11 +127,9 @@ class Api:
     # 硬件控制。接口： shutdown hibernate
     HardwareCtrl = _HardwareCtrl()
 
-    # TODO: 根据系统及硬件，判断最适合的渲染器类型
     @staticmethod
     def getOpenGLUse():
-        return "AA_UseOpenGLES"  # 默认使用GLES。
-        # return "AA_UseSoftwareOpenGL" # 如果不兼容？则使用软渲染
+        return "AA_UseDesktopOpenGL"
 
     # 键值转键名
     @staticmethod
@@ -149,11 +150,13 @@ class Api:
     # 让系统运行一个程序，不堵塞当前进程
     @staticmethod
     def runNewProcess(path, args=""):
-        # TODO: 测试、完善
         command_line = [path] + shlex.split(args)
-        subprocess.Popen(command_line)
+        subprocess.Popen(
+            command_line, start_new_session=True, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
 
     # 用系统默认应用打开一个文件或目录，不堵塞当前进程
     @staticmethod
     def startfile(path):
-        os.startfile(path)
+        subprocess.Popen(["xdg-open", os.path.abspath(path)])

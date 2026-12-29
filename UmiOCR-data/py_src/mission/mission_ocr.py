@@ -108,8 +108,11 @@ class __MissionOcrClass(Mission):
             # 读取本次推理返回的执行提供程序，避免把设置值当作实际设备。
             res["inferenceDevice"] = {
                 "DmlExecutionProvider": "GPU",
+                "WebGpuExecutionProvider": "WebGPU",
                 "CPUExecutionProvider": "CPU",
             }.get(self._api.provider, "")
+            if self._api.provider == "WebGpuExecutionProvider" and self._api.adapter:
+                res["inferenceDevice"] += " · " + self._api.adapter["kind"]
         # 任务成功时的后处理
         if res["code"] == 100:
             # 计算平均置信度

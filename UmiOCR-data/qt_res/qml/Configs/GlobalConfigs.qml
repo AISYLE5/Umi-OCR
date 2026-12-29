@@ -72,11 +72,11 @@ Configs {
                 ],
             },
             "fontFamily": {
-                "default": "Microsoft YaHei",
+                "default": UmiAbout.app.system === "linux" ? "Sans Serif" : "Microsoft YaHei",
                 "onChanged": (val)=>{ theme.fontFamily = val },
             },
             "dataFontFamily": {
-                "default": "Microsoft YaHei",
+                "default": UmiAbout.app.system === "linux" ? "Sans Serif" : "Microsoft YaHei",
                 "onChanged": (val)=>{ theme.dataFontFamily = val },
             },
             "scale": {

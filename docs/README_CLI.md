@@ -7,7 +7,9 @@
 
 ### 基础说明
 
-命令行调用入口就是主程序 `Umi-OCR.exe` 。如果你使用的是备用启动器（如`UmiOCR-data/RUN_GUI.bat`），可能无法使用命令行。
+Windows 的命令行入口是 `Umi-OCR.exe`。如果使用备用启动器（如 `UmiOCR-data/RUN_GUI.bat`），可能无法使用命令行。
+
+Linux 请在图形桌面的终端中进入程序根目录，将下文的 `umi-ocr` 替换为便携版的 `./Umi-OCR.sh` 或源码版的 `./dev-tools/linux/Umi-OCR.sh`。建议使用绝对路径，例如 `./Umi-OCR.sh --path "$HOME/Pictures/sample.png"`。详见 [Linux 截图和命令行](Linux.md#截图和命令行)。
 
 ![Umi-OCR-全局页-服务.png](https://tupian.li/images/2023/10/25/653907e9bac06.png)
 
@@ -34,6 +36,8 @@
 调用前请在「全局设置 → 文字识别」中[安装 PP-OCRv6 模型并选择设备](PP-OCRv6.md)。命令行识别不会自动下载缺少的模型。
 
 **鼠标截屏**：`umi-ocr --screenshot`
+
+Wayland 下请运行 `./Umi-OCR.sh --screenshot` 并在系统截图界面确认选区。该模式不支持下文的按坐标截图和重复截取上次选区。
 
 <details>
 <summary><b>范围截屏</b>（无需鼠标划选）</summary>
@@ -108,7 +112,7 @@ F10 umi-ocr --screenshot screen=0 rect=50,100,300,200
 ### 关于指令简写
 
 - 所有指令支持用前几个字母替代，如`--screenshot`、`--clipboard`可以分别简写为`--sc`、`--clipbo`。具体可自己尝试。
-- 对于大部分系统，支持使用小写文件名+省略`.exe`来调用程序。即 `umi-ocr --sc` 等价于  `Umi-OCR.exe --sc` 。
+- Windows 下可以使用小写文件名并省略 `.exe`，即 `umi-ocr --sc` 等价于 `Umi-OCR.exe --sc`。
 
 ---
 

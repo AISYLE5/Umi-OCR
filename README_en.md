@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/AISYLE5/Umi-OCR/releases">
-    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_x64-blue?style=flat-square" alt="PP-OCRv6 Windows x64">
+    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_%7C_Linux-blue?style=flat-square" alt="PP-OCRv6 Windows / Linux">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/github/license/AISYLE5/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -35,7 +35,7 @@
 
 <div align="center">
   <h3>
-    <a href="#getting-started">
+    <a href="#getting-started-on-windows">
       Usage
     </a>
     <span> • </span>
@@ -58,7 +58,7 @@
 
 <div align="center">
   <strong>Free, Open-source, Batch Offline OCR Software</strong><br>
-  <sub>Windows x64 · CPU / DirectML GPU</sub>
+  <sub>Windows x64 · CPU / DirectML GPU　|　Linux x86_64 · CPU / WebGPU (experimental)</sub>
 </div>
 
 This fork of [Umi-OCR v2.1.5](https://github.com/hiroi-sora/Umi-OCR) runs PP-OCRv6 locally with ONNX Runtime. Version 3.0.0 ships without model weights. Install a detection model and a recognition model in Global Settings before first use. You can mix Tiny, Small and Medium models for text detection and recognition. Once installed, the models work offline.
@@ -75,10 +75,16 @@ Developers should read [Building the Project](#Build-the-Project) before proceed
 
 Download [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) for Windows x64. The source archives require a separate build.
 
-## Getting Started
+### Linux x86_64
+
+Follow the [Linux build guide (Chinese)](docs/Linux.md) to create the portable archive. Extract it to a writable directory and run `./Umi-OCR.sh`. Python, Qt and both Tiny models are included for offline use. On Wayland, select a region and confirm the capture in the system dialog.
+
+OCR defaults to the CPU. Experimental WebGPU auto selection tries discrete GPUs, then integrated GPUs, then the CPU. Software renderers such as llvmpipe require manual selection. Physical GPU acceleration still needs hardware testing.
+
+## Getting Started on Windows
 
 1. Extract the package to a new writable folder and run `Umi-OCR.exe`.
-2. Open the OCR section in Global Settings. Small is the default for both models. Select a missing model and confirm the download, or click the install action on the right to download it immediately.
+2. Open the OCR section in Global Settings. Choose a detection model and a recognition model. Select a missing model and confirm the download, or click the install action on the right to download it immediately.
 3. Choose a GPU to enable DirectML. Screenshot notifications show the device used and elapsed time. If GPU initialization or inference fails, OCR retries on the CPU.
 
 To uninstall a model, switch to another model first. Confirming removal permanently deletes the selected model file.

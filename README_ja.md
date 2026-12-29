@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/AISYLE5/Umi-OCR/releases">
-    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_x64-blue?style=flat-square" alt="PP-OCRv6 Windows x64">
+    <img src="https://img.shields.io/badge/PP--OCRv6-Windows_%7C_Linux-blue?style=flat-square" alt="PP-OCRv6 Windows / Linux">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/github/license/AISYLE5/Umi-OCR?style=flat-square" alt="LICENSE">
@@ -35,7 +35,7 @@
 
 <div align="center">
   <strong>無料で使えるオープンソースの一括文字認識ソフト</strong><br>
-  <sub>Windows x64 · CPU / DirectML GPU</sub>
+  <sub>Windows x64 · CPU / DirectML GPU　|　Linux x86_64 · CPU / WebGPU (試験対応)</sub>
 </div>
 
 このフォークは [Umi-OCR v2.1.5](https://github.com/hiroi-sora/Umi-OCR) をベースに、ONNX Runtime で PP-OCRv6 をローカル実行します。v3.0.0 の ZIP にモデルは含まれていません。初回使用前に設定画面で検出モデルと認識モデルをインストールしてください。文字検出と文字認識にはそれぞれ Tiny、Small、Medium を選べます。インストール後はオフラインで使用できます。
@@ -52,10 +52,16 @@
 
 Windows x64 版の [Umi-OCR_v3.0.0_win64.zip](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) をダウンロードしてください。ソースコードから実行する場合はビルドが必要です。
 
-## はじめに
+### Linux x86_64
+
+[Linux 版のビルド手順（中国語）](docs/Linux.md)に従ってポータブル版を作成し、書き込み可能なフォルダーに展開して `./Umi-OCR.sh` を実行します。Python、Qt、検出・認識用の Tiny モデルが同梱されているため、初回からオフラインで利用できます。Wayland ではシステムのスクリーンショット画面で範囲を選択し、確定してください。
+
+既定では CPU を使用します。WebGPU（試験対応）の自動選択では、外部 GPU、内蔵 GPU、CPU の順に試します。llvmpipe などのソフトウェアレンダラーは手動でのみ選択できます。物理 GPU での動作は未検証です。
+
+## Windows 版の使い方
 
 1. 書き込み可能な新しいフォルダーに展開し、`Umi-OCR.exe` を起動します。
-2. 全般設定で文字認識の項目を開きます。初期設定は検出・認識ともに Small です。未導入のモデル名を選んで確認するか、右側のインストールボタンを押すとダウンロードできます。
+2. 全般設定で文字認識の項目を開きます。検出モデルと認識モデルを選択してください。未導入のモデル名を選んで確認するか、右側のインストールボタンを押すとダウンロードできます。
 3. 推論デバイスで GPU を選択すると DirectML が有効になります。GPU の初期化や推論に失敗した場合は CPU で再試行します。スクリーンショットの認識通知には使用したデバイスと処理時間が表示されます。
 
 使用中のモデルをアンインストールするには、先に別のモデルに切り替えてください。削除を確定するとファイルは完全に削除されます。

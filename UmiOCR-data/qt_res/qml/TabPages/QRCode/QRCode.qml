@@ -26,7 +26,7 @@ TabPage {
     // 截图完毕
     function screenshotEnd(clipID) {
         popMainWindow()
-        if(!clipID) {
+        if(!clipID || clipID.startsWith("[")) {
             return
         }
         const configDict = configsComp.getValueDict()

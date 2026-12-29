@@ -17,6 +17,12 @@ Item {
             return
         }
         running = true
+        if(imageConn.usePortal()) {
+            lastCallback = callback
+            imageConn.screenshotReady.connect(portalFinished)
+            imageConn.portalScreenshot(prepareScreenshot())
+            return
+        }
         // 获取所有屏幕的截图图像
         const grabList = getGrabList()
         // 遍历截图列表，收集覆盖窗口属性 argds
@@ -66,6 +72,13 @@ Item {
         qmlapp.pubSub.subscribeGroup("<<esc>>", ssWinRoot, "ssEsc", "ssEsc")
     }
 
+    function portalFinished(imgID, error) {
+        imageConn.screenshotReady.disconnect(portalFinished)
+        running = false
+        if(error) qmlapp.popup.message(errorTitle, error, "error")
+        runLastCallback(error ? "[Error] " + error : (imgID || undefined))
+    }
+
     // 重复上一次截图区域
     function reScreenshot(callback) {
         // 重复调用验证
@@ -112,6 +125,7 @@ Item {
 
     // 【同步】获取指定区域的截图ID，失败返回 "[Error]..."
     function getScreenshot(rect, screen=0) { // screen 屏幕编号
+        if(imageConn.usePortal()) return "[Error] Wayland requires interactive screenshot selection."
         // 无需验证 running
         // 获取所有屏幕的截图图像
         const grabList = getGrabList()
@@ -136,16 +150,10 @@ Item {
 
     // 获取所有屏幕的截图图像
     function getGrabList() {
-        /*
-        返回列表(不为空)，每项为：\n
-        {
-            "imgID": 图片ID 或 报错信息 "[Error]开头" ,
-            "screenName": 显示器名称 ,
-            "width": 截图宽度 ,
-            "height": 截图高度 ,
-        }
-        */
+        return imageConn.getScreenshot(prepareScreenshot())
+    }
 
+    function prepareScreenshot() {
         // 截图前等待时间
         let wait = 0
         // 需要隐藏主窗口
@@ -156,9 +164,7 @@ Item {
             qmlapp.mainWin.setVisibility(false)
             wait = qmlapp.globalConfigs.getValue("screenshot.hideWindowTime")
         }
-        // 获取所有屏幕的截图
-        const grabList = imageConn.getScreenshot(wait)
-        return grabList
+        return wait
     }
 
     // Esc退出截图
