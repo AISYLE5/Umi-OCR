@@ -1,13 +1,16 @@
-# 在独立目录组装 Windows x64 便携版。需要 uv、Python 3.13 和 Windows tar。
+﻿# 在独立目录组装 Windows x64 便携版。需要 uv、Python 3.13 和 Windows tar。
 param(
     [string]$BaseDirectory = (Join-Path $PSScriptRoot '../Temp/BaseRuntime'),
     [switch]$AllModels
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$version = (Get-Content "$root/UmiOCR-data/about.json" -Raw | ConvertFrom-Json).version
-$target = Join-Path $root ("release/Umi-OCR_v{0}.{1}.{2}_win64" -f $version.major,$version.minor,$version.patch)
-if (Test-Path -LiteralPath $target) { throw "输出目录已存在，请先移走 $target" }
+$version = (Get-Content "$root/UmiOCR-data/about.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
+$baseTarget = Join-Path $root ("release/Umi-OCR_v{0}.{1}.{2}_win64" -f $version.major,$version.minor,$version.patch)
+$target = $baseTarget
+for ($n = 2; Test-Path -LiteralPath $target; $n++) {
+    $target = "${baseTarget}_$n"
+}
 $data = Join-Path $target 'UmiOCR-data'
 $plugin = Join-Path $data 'plugins/PP_OCRv6'
 $engine = Join-Path $plugin 'engine'
