@@ -1,6 +1,6 @@
 # 在独立目录组装 Windows x64 便携版。需要 uv、Python 3.13 和 Windows tar。
 param(
-    [Parameter(Mandatory)] [string]$BaseDirectory,
+    [string]$BaseDirectory = (Join-Path $PSScriptRoot '../Temp/BaseRuntime'),
     [switch]$AllModels
 )
 $ErrorActionPreference = 'Stop'

@@ -70,11 +70,15 @@ UmiOCR-data/plugins/PP_OCRv6/models/
 ## 从源码构建
 
 准备 Windows x64、PowerShell 7、Python 3.13、uv 和一份已解压的 Umi-OCR 2.1.5 程序。
-在仓库根目录运行以下命令。`-BaseDirectory` 指向包含 `Umi-OCR.exe` 的基础目录，示例路径相对于仓库根目录。
+将解压后的程序目录放到仓库根目录下的 `Temp/BaseRuntime`，确保其中直接包含 `Umi-OCR.exe`、`UmiOCR-data/runtime` 和 `UmiOCR-data/site-packages`。
+
+在仓库根目录运行以下命令。
 
 ```powershell
-./dev-tools/build-ppocrv6.ps1 -BaseDirectory './Temp/Umi-OCR_Rapid_v2.1.5'
+./dev-tools/build-ppocrv6.ps1
 ```
+
+脚本默认读取仓库中的 `Temp/BaseRuntime`。若基础程序放在其他位置，可用 `-BaseDirectory` 指定包含 `Umi-OCR.exe` 的目录。
 
 成品位于 `release/Umi-OCR_v3.0.0_win64`。默认构建与发行包一致，模型按需下载。
 构建从基础目录复制启动器和运行库。指定 `-AllModels` 时优先复用基础目录中的模型，校验缺失或损坏的文件并重新下载。再次构建前请先移走已有输出目录。
