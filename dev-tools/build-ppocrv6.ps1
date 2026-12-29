@@ -48,7 +48,7 @@ if ($AllModels) {
             }
         }
     }
-    & "$data/runtime/python.exe" -B -c "import sys; sys.path.insert(0,sys.argv[1]); from PP_OCRv6.models import prepare; [prepare({'model':s},print,download=True) for s in ('tiny','small','medium')]" "$data/plugins"
+    & "$data/runtime/python.exe" -B -c "import sys; sys.path.insert(0,sys.argv[1]); from PP_OCRv6.models import prepare; [prepare({'model':s,'recognizer':s},print,download=True) for s in ('tiny','small','medium')]" "$data/plugins"
     if ($LASTEXITCODE -ne 0) { throw '模型下载失败' }
 }
 Write-Output "$target/Umi-OCR.exe"

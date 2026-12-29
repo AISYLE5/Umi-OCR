@@ -228,9 +228,14 @@ Item {
                         break
                     case "enum": // 枚举，检查记录参数是否在列表内
                         val = str2var(val) // 尝试转为合适类型
+                        const stored = val
+                        if (config.migrateValue)
+                            val = config.migrateValue(stored)
                         for(let i in config.optionsList) {
                             if(config.optionsList[i][0] == val) {
                                 flag = true
+                                if (val !== stored)
+                                    setValue(key, val, false, true)
                                 break
                             }
                         }
@@ -910,7 +915,7 @@ Item {
                 const v = origin.pendingValue ? origin.pendingValue() || value() : value()
                 for(let i=0, l=optionsList.length; i<l; i++) {
                     const opt = optionsList[i]
-                    model.push(origin.optionText ? origin.optionText(opt) : opt[1])
+                    model.push(opt[1])
                     if(v==opt[0]) {
                         index = i
                     }

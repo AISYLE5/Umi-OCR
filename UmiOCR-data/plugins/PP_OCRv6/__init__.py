@@ -119,6 +119,12 @@ PluginInfo = {
     "global_options": {
         "title": "PP-OCRv6",
         "type": "group",
+        "device": {
+            "title": "推理设备",
+            "default": "cpu",
+            "optionsList": devices,
+            "toolTip": "GPU 使用 DirectML 加速检测和识别。显卡不可用或推理失败时自动切换到 CPU。",
+        },
         "model": {
             "title": "检测模型",
             "toolTip": model_tip,
@@ -127,14 +133,9 @@ PluginInfo = {
         },
         "recognizer": {
             "title": "识别模型",
-            "optionsList": [["same", "与检测模型相同"]] + sizes,
             "toolTip": model_tip,
-        },
-        "device": {
-            "title": "推理设备",
-            "default": "cpu",
-            "optionsList": devices,
-            "toolTip": "GPU 使用 DirectML 加速检测和识别。显卡不可用或推理失败时自动切换到 CPU。",
+            "default": "small",
+            "optionsList": sizes,
         },
         "numThread": {"title": "线程数", "default": 4, "min": 1, "isInt": True},
     },

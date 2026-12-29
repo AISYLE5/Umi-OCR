@@ -23,28 +23,23 @@ Item {
     }
 
     function modelAction(task, opt) {
-        const cfg = qmlapp.globalConfigs
-        const det = pending ? pending.model : cfg.getValue(modelPrefix + "model")
-        const size = opt[0] === "same" ? det : opt[0]
+        const field = task === "det" ? "model" : "recognizer"
+        const size = opt[0]
         if (installed[task].indexOf(size) < 0) {
-            if (pending) {
-                const selected = task === "det" || pending.recognizer === "same" ? det : pending.recognizer
-                return selected === size ? {label: qsTr("安装中…")} : null
-            }
+            if (pending)
+                return pending[field] === size ? {label: qsTr("安装中…")} : null
             return {label: qsTr("安装"), colorKey: "yesColor",
-                    run: () => chooseModel(task === "det" ? "model" : "recognizer", opt[0], true)}
+                    run: () => chooseModel(field, size, true)}
         }
-        if (canUninstall(task, opt[0]))
+        if (canUninstall(task, size))
             return {label: qsTr("卸载"), colorKey: "noColor", run: () => uninstallModel(task, opt)}
         return null
     }
 
     function canUninstall(task, size) {
         if (pending || installed[task].indexOf(size) < 0) return false
-        const cfg = qmlapp.globalConfigs
-        const rec = cfg.getValue(modelPrefix + "recognizer")
-        const active = task === "rec" && rec !== "same" ? rec : cfg.getValue(modelPrefix + "model")
-        return size !== active
+        const field = task === "det" ? "model" : "recognizer"
+        return size !== qmlapp.globalConfigs.getValue(modelPrefix + field)
     }
 
     function uninstallModel(task, opt) {
@@ -72,12 +67,11 @@ Item {
         if (!installRequested) {
             // 先恢复原选择，确认安装并校验成功后再保存新配置。
             refreshModels()
-            const rec = choice.recognizer === "same" ? choice.model : choice.recognizer
             const missing = []
             if (installed.det.indexOf(choice.model) < 0)
                 missing.push(qsTr("%1 检测模型").arg(modelName(choice.model)))
-            if (installed.rec.indexOf(rec) < 0)
-                missing.push(qsTr("%1 识别模型").arg(modelName(rec)))
+            if (installed.rec.indexOf(choice.recognizer) < 0)
+                missing.push(qsTr("%1 识别模型").arg(modelName(choice.recognizer)))
             if (missing.length) {
                 const message = qsTr("%1尚未安装。是否下载并安装？安装完成后将自动切换。").arg(missing.join("、"))
                 qmlapp.popup.dialog(qsTr("安装模型"), message, confirmed => {
@@ -262,11 +256,19 @@ Item {
         if (options.hasOwnProperty("PP_OCRv6")) {
             installed = downloader.installedModels("PP_OCRv6")
             const group = options.PP_OCRv6.global_options
+            // Qt 传来的映射按键名排序，按设置页的显示顺序重建配置组。
+            options.PP_OCRv6.global_options = {
+                title: group.title, type: group.type,
+                device: group.device, model: group.model,
+                recognizer: group.recognizer, numThread: group.numThread
+            }
             group.model.refreshOptions = refreshModels
             group.recognizer.refreshOptions = refreshModels
             group.model.pendingValue = () => pending && pending.model
             group.recognizer.pendingValue = () => pending && pending.recognizer
-            group.recognizer.optionText = opt => opt[0] === "same" ? qsTr("跟随检测") : opt[1]
+            // 旧版跟随设置只在加载时转换一次，保留当时实际使用的识别模型。
+            group.recognizer.migrateValue = value => value === "same"
+                ? qmlapp.globalConfigs.getValue(modelPrefix + "model") : value
             group.model.optionAction = opt => modelAction("det", opt)
             group.recognizer.optionAction = opt => modelAction("rec", opt)
             group.model.selectOption = size => chooseModel("model", size)

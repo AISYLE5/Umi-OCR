@@ -69,9 +69,8 @@ def valid(task, size, expected):
 
 
 def prepare(options, progress=lambda message: None, *, download=False):
-    det = options.get("model", "small")
-    rec = options.get("recognizer", "same")
-    sizes = {"det": det, "rec": det if rec == "same" else rec}
+    sizes = {"det": options.get("model", "small"),
+             "rec": options.get("recognizer", "small")}
     paths = {}
     with _lock:
         folder = ROOT / "models"
