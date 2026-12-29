@@ -2,6 +2,7 @@
 import base64
 import json
 import sys
+from functools import cache
 from pathlib import Path
 
 output = sys.stdout.buffer
@@ -20,18 +21,31 @@ def error_text(exc):
     return str(exc) or type(exc).__name__
 
 
-def tensor(image):
-    return image.transpose(2, 0, 1)[None].copy()
+@cache
+def normalization_tables():
+    # 按原来的浮点运算顺序计算全部 256 个像素值，避免逐图重复归一化。
+    values = np.arange(256, dtype=np.float32)
+    det = np.repeat(values[:, None], 3, axis=1) / 255
+    det -= (0.485, 0.456, 0.406)
+    det /= (0.229, 0.224, 0.225)
+    return det.T.copy(), values / 127.5 - 1
+
+
+def detection_input(image, width, height):
+    if image.shape[:2] != (height, width):
+        image = cv2.resize(image, (width, height))
+    tables, _ = normalization_tables()
+    inputs = np.empty((1, 3, height, width), np.float32)
+    for channel, table, plane in zip(cv2.split(image), tables, inputs[0]):
+        cv2.LUT(channel, table, dst=plane)
+    return inputs
 
 
 def detect(image, session, limit, threshold):
     h, w = image.shape[:2]
     ratio = min(1, limit / max(h, w))
     width, height = [max(32, round(v * ratio / 32) * 32) for v in (w, h)]
-    pixels = cv2.resize(image, (width, height)).astype(np.float32) / 255
-    pixels -= (0.485, 0.456, 0.406)
-    pixels /= (0.229, 0.224, 0.225)
-    prob = session.run(None, {"x": tensor(pixels)})[0][0, 0]
+    prob = session.run(None, {"x": detection_input(image, width, height)})[0][0, 0]
     mask = (prob > 0.2).astype(np.uint8)
     contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
     boxes = []
@@ -69,17 +83,22 @@ def detect(image, session, limit, threshold):
     return boxes
 
 
-def crop_line(image, box):
+def line_size(box):
     w, h = [max(2, round(float(np.linalg.norm(box[i]-box[0])))) for i in (1, 3)]
+    length, height = (h, w) if h >= 1.5 * w else (w, h)
+    return w, h, min(3200, max(1, round(48 * length / height)))
+
+
+def crop_line(image, box, size, output):
+    w, h, width = size
     dest = np.float32([[0, 0], [w-1, 0], [w-1, h-1], [0, h-1]])
     crop = cv2.warpPerspective(image, cv2.getPerspectiveTransform(box, dest),
                                (w, h), borderMode=cv2.BORDER_REPLICATE)
     if h >= 1.5 * w:
         crop = np.rot90(crop)
-    width = min(3200, max(1, round(48 * crop.shape[1] / crop.shape[0])))
-    pixels = np.zeros((48, max(320, width), 3), np.float32)
-    pixels[:, :width] = cv2.resize(crop, (width, 48)).astype(np.float32) / 127.5 - 1
-    return pixels
+    _, table = normalization_tables()
+    pixels = cv2.LUT(cv2.resize(crop, (width, 48)), table)
+    output[:, :, :width] = pixels.transpose(2, 0, 1)
 
 
 def decode_line(probs, box, keys):
@@ -98,7 +117,6 @@ def decode_line(probs, box, keys):
 def sessions(config, gpu):
     options = ort.SessionOptions()
     options.add_session_config_entry("session.set_denormal_as_zero", "1")
-    options.enable_cpu_mem_arena = False
     if gpu is None:
         options.intra_op_num_threads = config["threads"]
         providers = ["CPUExecutionProvider"]
@@ -112,6 +130,8 @@ def sessions(config, gpu):
     pair = []
     for key, label in (("det", "检测"), ("rec", "识别")):
         try:
+            # 只复用有宽度上限的 CPU 识别缓冲区，避免检测大图后长期占用内存。
+            options.enable_cpu_mem_arena = gpu is None and key == "rec"
             # 由调用方统一切换两个模型，避免 ORT 单独切换其中一个。
             session = ort.InferenceSession(config["paths"][key], options,
                                            providers=providers, enable_fallback=False)
@@ -127,20 +147,23 @@ def infer(image, pair, limit, threshold, keys):
     boxes = detect(image, pair[0], limit, threshold)
     rows = [None] * len(boxes)
     gpu = pair[1].get_providers()[0] == "DmlExecutionProvider"
-    # 分段收集同宽文本行，减少 GPU 调用并限制中间张量大小。
-    for start in range(0, len(boxes), 16):
-        groups = {}
-        for i in range(start, min(start + 16, len(boxes))):
-            pixels = crop_line(image, boxes[i])
-            groups.setdefault(pixels.shape[1], []).append((i, pixels))
-        for width, group in groups.items():
-            batch = min(8, max(1, 2560 // width)) if gpu else 1
-            for pos in range(0, len(group), batch):
-                items = group[pos:pos + batch]
-                inputs = np.stack([p.transpose(2, 0, 1) for _, p in items])
-                outputs = pair[1].run(None, {"x": inputs})[0]
-                for (i, _), probs in zip(items, outputs, strict=True):
-                    rows[i] = decode_line(probs, boxes[i], keys)
+    # 全图只按原有补齐宽度分组，按批裁剪，避免缓存整页像素或额外补宽。
+    groups = {}
+    for i, box in enumerate(boxes):
+        size = line_size(box)
+        groups.setdefault(max(320, size[2]), []).append((i, size))
+    # 按总宽度限制每批的输入和输出张量。短行 CPU 最多 4 条，GPU 最多 8 条。
+    budget = 2560 if gpu else 1280
+    for width, group in groups.items():
+        batch = max(1, budget // width)
+        for pos in range(0, len(group), batch):
+            items = group[pos:pos + batch]
+            inputs = np.zeros((len(items), 3, 48, width), np.float32)
+            for (i, size), output in zip(items, inputs):
+                crop_line(image, boxes[i], size, output)
+            outputs = pair[1].run(None, {"x": inputs})[0]
+            for (i, _), probs in zip(items, outputs, strict=True):
+                rows[i] = decode_line(probs, boxes[i], keys)
     return [row for row in rows if row]
 
 

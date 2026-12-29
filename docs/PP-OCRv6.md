@@ -82,3 +82,15 @@ UmiOCR-data/plugins/PP_OCRv6/models/
 
 成品位于 `release/Umi-OCR_v3.0.0_win64`。默认构建与发行包一致，模型按需下载。
 构建从基础目录复制启动器和运行库。指定 `-AllModels` 时优先复用基础目录中的模型，校验缺失或损坏的文件并重新下载。再次构建前请先移走已有输出目录。
+
+## 对比推理性能
+
+在仓库根目录运行以下命令，将 `$plugin` 指向已安装 Small 模型的基准版本插件目录。脚本使用同一套引擎和模型，交替测试基准版本与当前源码的 `worker.py`。
+
+```powershell
+$plugin = "./release/Umi-OCR_v3.0.0_win64/UmiOCR-data/plugins/PP_OCRv6"
+python ./dev-tools/benchmark-ppocrv6.py $plugin
+python ./dev-tools/benchmark-ppocrv6.py $plugin --gpu 0
+```
+
+默认使用仓库中的 4 张界面截图、4 个 CPU 线程和 2048 边长限制。每张图各预热一次，报告随后 5 次请求的耗时中位数，包含进程通信和图片解码。脚本会逐行比对文字和坐标，报告置信度最大差值。指定 GPU 后如果引擎回退到 CPU，测试会中止。可在插件路径后传入图片路径，或用 `--model tiny`、`--model medium` 测试其他已安装模型。
