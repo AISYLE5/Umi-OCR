@@ -26,10 +26,8 @@ Copy-Item "$root/UmiOCR-data/plugins/PP_OCRv6/*.py","$root/UmiOCR-data/plugins/P
 $zip = Join-Path $root 'Temp/python-3.13.9-embed-amd64.zip'
 New-Item -ItemType Directory -Path "$root/Temp" -Force | Out-Null
 $url = 'https://www.python.org/ftp/python/3.13.9/python-3.13.9-embed-amd64.zip'
-$mdm = 'D:\APP\Mister Download Manager\misterdownloadmanager-cli.exe'
 if (!(Test-Path -LiteralPath $zip)) {
-    if (Test-Path -LiteralPath $mdm) { & $mdm get $url -o $zip }
-    else { Invoke-WebRequest -Uri $url -OutFile $zip }
+    Invoke-WebRequest -Uri $url -OutFile $zip
 }
 if ((Get-FileHash $zip).Hash -ne '91D828C2DA3A029B41699E918674A0CB379C02CF20DAB9C501306885F837402A') {
     throw 'Python 嵌入包校验失败'

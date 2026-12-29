@@ -70,10 +70,10 @@ UmiOCR-data/plugins/PP_OCRv6/models/
 ## 从源码构建
 
 准备 Windows x64、PowerShell 7、Python 3.13、uv 和一份已解压的 Umi-OCR 2.1.5 程序。
-在仓库根目录运行以下命令，将路径替换为包含 Umi-OCR.exe 的基础目录。
+在仓库根目录运行以下命令。`-BaseDirectory` 指向包含 `Umi-OCR.exe` 的基础目录，示例路径相对于仓库根目录。
 
 ```powershell
-./dev-tools/build-ppocrv6.ps1 -BaseDirectory 'D:\Apps\Umi-OCR'
+./dev-tools/build-ppocrv6.ps1 -BaseDirectory './Temp/Umi-OCR_Rapid_v2.1.5'
 ```
 
 成品位于 `release/Umi-OCR_v3.0.0_win64`。默认构建与发行包一致，模型按需下载。

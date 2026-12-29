@@ -38,12 +38,12 @@ URL：`/argv`
 
 参数：`json` `list`
 
-传入一个 **列表** ，列表中记录命令行参数。
+传入一个 **列表** ，列表中记录命令行参数。下例的图片路径相对于服务端的工作目录 `UmiOCR-data`。
 
-- 如：命令行调用 `Umi-OCR.exe --path "D:/xxx.png"`
-- 等价于向argv接口发送： `["--path", "D:/xxx.png"]`
+- 如：命令行调用 `Umi-OCR.exe --path "../xxx.png"`
+- 等价于向argv接口发送： `["--path", "../xxx.png"]`
 
-具体命令行规则请见 [README_CLI.md](README_CLI.md) 。
+具体命令行规则请见 [README_CLI.md](../README_CLI.md) 。
 
 ### 调用接口 示例代码
 

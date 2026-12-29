@@ -77,12 +77,14 @@ F10 umi-ocr --screenshot screen=0 rect=50,100,300,200
 
 **粘贴图片**：`umi-ocr --clipboard`
 
-**指定路径**：`umi-ocr --path "D:/xxx.png"`
+下列图片、二维码和文档示例中的相对路径以程序的工作目录 `UmiOCR-data` 为基准。`../xxx.png` 表示与 `Umi-OCR.exe` 同目录的图片。
+
+**指定路径**：`umi-ocr --path "../xxx.png"`
 
 - 可传入文件夹的路径。将搜索文件夹中所有图片（包括嵌套子文件夹），并输出所有识别结果。
 - 可传入多个路径。请用双引号`""`包裹单个路径，不同路径间用空格 ` ` 隔开。
 
-**指定多个路径** 示例：`umi-ocr --path "D:/img1.png" "D:/img2.png" "D:/image/test"`
+**指定多个路径** 示例：`umi-ocr --path "../img1.png" "../img2.png" "../image/test"`
 
 提示：
 
@@ -91,17 +93,17 @@ F10 umi-ocr --screenshot screen=0 rect=50,100,300,200
 
 ### 二维码指令
 
-**识别二维码**：`umi-ocr --qrcode_read "D:/xxx.png"`
+**识别二维码**：`umi-ocr --qrcode_read "../xxx.png"`
 
 - 与OCR指令一致，二维码识别的指令也支持传入多个图片&文件夹路径。
 
-**生成二维码**：`umi-ocr --qrcode_create "文本内容" "D:/输出图片.jpeg"`
+**生成二维码**：`umi-ocr --qrcode_create "文本内容" "../输出图片.jpeg"`
 
 - 默认的图片宽高为最小适配长度。也可以在指令后方加上数字，手动指定图片宽高：
 
-例，同时指定宽高为128像素：`umi-ocr --qrcode_create "文本内容" "D:/输出图片.jpeg" 128`
+例，同时指定宽高为128像素：`umi-ocr --qrcode_create "文本内容" "../输出图片.jpeg" 128`
 
-例，宽128，高256像素：`umi-ocr --qrcode_create "文本内容" "D:/输出图片.jpeg" 128 256`
+例，宽128，高256像素：`umi-ocr --qrcode_create "文本内容" "../输出图片.jpeg" 128 256`
 
 ### 关于指令简写
 
@@ -199,7 +201,7 @@ umi-ocr --call_qml [name] --func [function] [..paras]
 示例，调用二维码页qml模块的路径扫码函数，传入路径列表：
 
 ```
-umi-ocr --call_qml QRCode --func scanPaths '[\"D:/Pictures/Screenshots/test/二维码/1111.png\",\"D:/Pictures/Screenshots/test/二维码/2222.png\"]'
+umi-ocr --call_qml QRCode --func scanPaths '[\"../二维码/1111.png\",\"../二维码/2222.png\"]'
 ```
 
 ### 同步调用函数
@@ -240,12 +242,12 @@ umi-ocr --all_modules
 ##### 2. 将多个文档的路径，输入软件：
 - 假设想要添加以下的文件：
 ```bash
-C:\Users\My\Desktop\111.epub
-C:\Users\My\Desktop\222.pdf
+..\111.epub
+..\222.pdf
 ```
 - 使用以下指令，输入文档路径：（路径中`\`需要改为`/`）
 ```bash
-umi-ocr --call_qml BatchDOC --func addDocs '[ \"C:/Users/My/Desktop/111.epub\", \"C:/Users/My/Desktop/222.pdf\"]'
+umi-ocr --call_qml BatchDOC --func addDocs '[ \"../111.epub\", \"../222.pdf\"]'
 ```
 关于`addDocs`后面路径参数的格式：
 - 在 Powershell 中，最外层为单引号`'`，且左双引号前面必须有空格。即：`'[■\"path_1\",■\"path_2\",■\"path_3\"]'` （将`■`替换为空格` `）。单个路径为`'[■\"路径1\"]'`。
