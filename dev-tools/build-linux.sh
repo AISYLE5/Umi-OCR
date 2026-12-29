@@ -6,14 +6,14 @@ cd "$(dirname "$(realpath "$0")")/.."
 uv python install 3.10 3.12
 python=$(uv python find --managed-python --system 3.10)
 version=$("$python" -c 'import json; print("{major}.{minor}.{patch}".format(**json.load(open("UmiOCR-data/about.json"))["version"]))')
-name="Umi-OCR_v${version}_linux-x86_64_webgpu_portable"
+name="Umi-OCR_v${version}_linux_x64"
 mkdir -p release
 build=$(mktemp -d "$PWD/release/build.XXXXXXXX")
 app="$build/$name"
 data="$app/UmiOCR-data"
 runtime="$data/runtime"
 plugin="$data/plugins/PP_OCRv6"
-mkdir -p "$runtime/bin" "$runtime/lib" "$runtime/licenses" "$plugin/models"
+mkdir -p "$runtime/bin" "$runtime/lib" "$runtime/licenses" "$plugin"
 install -m 755 dev-tools/linux/Umi-OCR.sh "$app/"
 cp LICENSE "$runtime/licenses/Umi-OCR.txt"
 cp docs/Linux.md "$data/"
@@ -33,7 +33,7 @@ bundle_python() {
         -cf - "python$ver" | tar -C "$dest/lib" -xf -
     cp -L "$base/lib/libpython$ver.so.1.0" "$dest/lib/"
     uv pip install --python "$exe" --target "$build/packages-$ver" -r "$requirements"
-    tar -C "$build/packages-$ver" --exclude=./bin --exclude=__pycache__ --exclude=tests \
+    tar -C "$build/packages-$ver" --exclude=./onnxruntime/datasets --exclude=./bin --exclude=__pycache__ --exclude=tests \
         --exclude='PySide2/QtWeb*' --exclude='PySide2/Qt/lib/libQt5Web*' \
         --exclude='PySide2/Qt/qml/QtWeb*' --exclude='PySide2/Qt/plugins/webview' \
         --exclude='PySide2/Qt/resources' --exclude='PySide2/Qt/libexec' \
@@ -61,22 +61,11 @@ bundle /usr/bin/wl-copy bin
 bundle /usr/bin/xclip bin
 cp /usr/share/common-licenses/{GPL-2,GPL-3,LGPL-2.1} "$runtime/licenses/"
 
-# 仅复制经过校验的模型，绝不复制开发目录的用户配置和日志。
-for model in UmiOCR-data/plugins/PP_OCRv6/models/PP-OCRv6_{det,rec}_tiny.onnx; do
-    if [[ -f $model ]]; then cp "$model" "$plugin/models/"; fi
-done
-(
-    cd "$data/plugins"
-    ../runtime/bin/python3.10 -EsB - <<'PY'
-from PP_OCRv6.models import prepare
-prepare({"model": "tiny", "recognizer": "tiny"}, print, download=True)
-PY
-)
-cat > "$data/.settings" <<'EOF'
-[Global]
-ocr.PP_OCRv6.model=tiny
-ocr.PP_OCRv6.recognizer=tiny
-EOF
+# 不预选或分发模型。即使开发目录已有模型，首次启动仍由用户选择。
+if [[ -n $(find "$app" -type f \( -iname '*.onnx' -o -iname '*.ort' -o -iname '*.onnx_data' \) -print -quit) ]]; then
+    echo "便携包中发现模型文件，构建中止" >&2
+    exit 1
+fi
 archive="$PWD/release/$name.tar.gz"
 if [[ -e $archive ]]; then archive="$build/$name.tar.gz"; fi
 tar -C "$build" --exclude=__pycache__ --owner=0 --group=0 -cf - "$name" | gzip -1 >"$archive"

@@ -7,7 +7,7 @@
 
 ### 基础说明
 
-Windows 的命令行入口是 `Umi-OCR.exe`。如果使用备用启动器（如 `UmiOCR-data/RUN_GUI.bat`），可能无法使用命令行。
+[Windows](Windows.md) 的命令行入口是 `Umi-OCR.exe`。如果使用备用启动器（如 `UmiOCR-data/RUN_GUI.bat`），可能无法使用命令行。
 
 Linux 请在图形桌面的终端中进入程序根目录，将下文的 `umi-ocr` 替换为便携版的 `./Umi-OCR.sh` 或源码版的 `./dev-tools/linux/Umi-OCR.sh`。建议使用绝对路径，例如 `./Umi-OCR.sh --path "$HOME/Pictures/sample.png"`。详见 [Linux 截图和命令行](Linux.md#截图和命令行)。
 
@@ -33,7 +33,7 @@ Linux 请在图形桌面的终端中进入程序根目录，将下文的 `umi-oc
 
 ### OCR指令
 
-调用前请在「全局设置 → 文字识别」中[安装 PP-OCRv6 模型并选择设备](PP-OCRv6.md)。命令行识别不会自动下载缺少的模型。
+调用前请在「全局设置 → 文字识别」中[安装 PP-OCRv6 模型并选择设备](models.md)。命令行识别不会自动下载缺少的模型。
 
 **鼠标截屏**：`umi-ocr --screenshot`
 

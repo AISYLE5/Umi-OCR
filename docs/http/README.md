@@ -5,7 +5,7 @@
 
 # HTTP接口手册
 
-本手册适用于 Windows x64 的 PP-OCRv6 版。调用 OCR 接口前，请先在[全局设置](../PP-OCRv6.md)安装模型并选择推理设备。
+在 [Windows x64](../Windows.md) 或 [Linux x86_64](../Linux.md) 上调用 OCR 接口前，请先在「全局设置 → 文字识别」中[安装模型并选择推理设备](../models.md)。
 
 #### 基础说明
 

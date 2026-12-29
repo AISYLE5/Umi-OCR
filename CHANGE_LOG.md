@@ -1,15 +1,18 @@
 # Umi-OCR · PP-OCRv6 更新日志
 
-## 未发布
+## [v3.1.0](https://github.com/AISYLE5/Umi-OCR/releases/tag/v3.1.0) · 2026-12-29
 
-- 新增 [Linux x86_64 便携版](docs/Linux.md)，解压后运行 `./Umi-OCR.sh`。内置 Python、Qt、OCR 引擎及 Tiny 检测和识别模型，首次启动即可离线识别。
+- 首次启动时可分别[选择检测模型与识别模型](docs/models.md#选择模型)，下载前显示文件大小。两个模型的档位可独立设置，移除了识别模型的「跟随检测」选项。
+- 优化 PP-OCRv6 图像预处理和批量识别性能，识别结果弹窗增加平均置信度。
+- Windows 构建脚本兼容 Windows PowerShell 5.1，重复打包时自动为输出目录编号。
+- 新增 [Linux x86_64 便携版](docs/Linux.md)，解压后运行 `./Umi-OCR.sh`。内置 Python、Qt 和 OCR 引擎，不含模型。首次使用时按需安装检测和识别模型，之后可离线识别。
 - 支持通过 Wayland 桌面截图门户交互选区，在 X11 下使用应用内截图。Linux 命令行支持将识别结果复制到剪贴板。
-- Linux 默认使用 CPU，新增实验性 WebGPU 推理。可按名称和类型选择 Vulkan 设备。自动模式依次尝试独立显卡、集成显卡和 CPU，软件渲染器仅可手动选择。
+- Linux 默认使用 CPU，新增 WebGPU 推理。可按名称和类型选择 Vulkan 设备。自动模式依次尝试独立显卡、集成显卡和 CPU，软件渲染器仅可手动选择。
 - 已在 Ubuntu 26.04 虚拟机验证 CPU 推理、WebGPU 软件渲染和自动回退。物理显卡加速仍待真机验证。
 
 ## [v3.0.0](https://github.com/AISYLE5/Umi-OCR/releases/tag/v3.0.0) · 2026-12-15
 
-基于上游 v2.1.5，面向 Windows x64。[ZIP 便携包](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) 包含运行环境，模型需在设置页按需安装。详见[安装与使用指南](docs/PP-OCRv6.md)。
+基于上游 v2.1.5，面向 Windows x64。[ZIP 便携包](https://github.com/AISYLE5/Umi-OCR/releases/download/v3.0.0/Umi-OCR_v3.0.0_win64.zip) 包含运行环境，模型需在设置页按需安装。详见[Windows 安装与使用指南](docs/Windows.md)。
 
 - 使用 ONNX Runtime 运行 PP-OCRv6。检测、识别各支持 Tiny、Small、Medium，可独立选择或跟随检测档位。
 - 在模型列表中安装和卸载模型。选择缺失的模型会先询问，安装时校验 SHA-256。切换后自动释放旧模型内存。
