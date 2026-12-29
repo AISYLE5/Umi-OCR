@@ -18,6 +18,12 @@ HASHES = {
         "tiny": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"
     }
 }
+# 与上方校验值对应的 ONNX 文件字节数，供离线展示和计算下载总量。
+MODEL_BYTES = {
+    "tiny": {"det": 1780590, "rec": 4462639},
+    "small": {"det": 9880512, "rec": 21159378},
+    "medium": {"det": 62032837, "rec": 76554979},
+}
 _lock = threading.Lock()
 
 
@@ -69,12 +75,15 @@ def valid(task, size, expected):
 
 
 def prepare(options, progress=lambda message: None, *, download=False):
-    sizes = {"det": options.get("model", "small"),
-             "rec": options.get("recognizer", "small")}
+    sizes = {"det": options.get("model"), "rec": options.get("recognizer")}
+    if not download and not all(sizes.values()):
+        raise ValueError("请在「全局设置 → 文字识别」中选择并安装检测模型和识别模型。")
     paths = {}
     with _lock:
         folder = ROOT / "models"
         for task, size in sizes.items():
+            if not size:  # 设置页允许只安装其中一项。
+                continue
             expected = HASHES[task][size]
             path = model_path(task, size)
             paths[task] = str(path)
@@ -83,10 +92,10 @@ def prepare(options, progress=lambda message: None, *, download=False):
             if not download:
                 kind = "检测" if task == "det" else "识别"
                 raise FileNotFoundError(
-                    f"{size.title()} {kind}模型未安装或校验失败，请在「全局设置 → 文字识别」中安装。"
+                    f"PP-OCRv6 {size.title()} {kind}模型未安装或校验失败，请在「全局设置 → 文字识别」中安装。"
                 )
             folder.mkdir(exist_ok=True)
-            progress(f"正在下载 {path.name}")
+            progress(f"正在下载 {path.name}（{MODEL_BYTES[size][task] / 1048576:.1f} MiB）")
             partial = path.with_suffix(".onnx.part")
             with urlopen(BASE.format(size, task), timeout=60) as response:
                 with partial.open("wb") as stream:

@@ -8,7 +8,7 @@ from threading import Timer
 from pathlib import Path
 
 from .devices import gpu_options
-from .models import ROOT, installed, prepare, uninstall
+from .models import MODEL_BYTES, ROOT, installed, prepare, uninstall
 
 
 class Api:
@@ -105,8 +105,8 @@ class Api:
         return self._request(b"".join(imageBase64.encode("ascii").split()))
 
 
-sizes = [[s, s.title()] for s in ("tiny", "small", "medium")]
-model_tip = "选择缺少的模型时会提示确认安装。也可点击右侧的「安装」直接下载。卸载当前模型前请先切换。"
+sizes = [[s, f"PP-OCRv6 {s.title()}", lengths] for s, lengths in MODEL_BYTES.items()]
+model_tip = "选择缺少的模型时会提示确认安装。也可点击右侧的「下载」直接安装。卸载当前模型前请先切换。"
 devices = [["cpu", "CPU"]] + [
     [key, "GPU · " + name] for key, (_, name) in gpu_options().items()
 ]
@@ -128,13 +128,13 @@ PluginInfo = {
         "model": {
             "title": "检测模型",
             "toolTip": model_tip,
-            "default": "small",
+            "default": "",
             "optionsList": sizes,
         },
         "recognizer": {
             "title": "识别模型",
             "toolTip": model_tip,
-            "default": "small",
+            "default": "",
             "optionsList": sizes,
         },
         "numThread": {"title": "线程数", "default": 4, "min": 1, "isInt": True},

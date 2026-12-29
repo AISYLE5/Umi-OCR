@@ -231,14 +231,15 @@ Item {
                         const stored = val
                         if (config.migrateValue)
                             val = config.migrateValue(stored)
+                        flag = !!config.placeholder && val === ""
                         for(let i in config.optionsList) {
                             if(config.optionsList[i][0] == val) {
                                 flag = true
-                                if (val !== stored)
-                                    setValue(key, val, false, true)
                                 break
                             }
                         }
+                        if (flag && val !== stored)
+                            setValue(key, val, false, true)
                         if (!flag && config.missingOption) {
                             const option = config.missingOption(val)
                             if (option) {
@@ -322,8 +323,10 @@ Item {
         }
         valueDict[key] = val
         if(originDict[key].save) { // 需要保存值
-            if(saveNow) // 立刻保存
+            if(saveNow) { // 立刻保存
+                delete cacheDict[key]
                 settings.setValue(key, val)
+            }
             else // 缓存保存
                 saveValue(key)
         }
@@ -911,7 +914,7 @@ Item {
             updateUI: ()=>{
                 optionsList = origin.optionsList
                 let model = []
-                let index = 0
+                let index = origin.placeholder ? -1 : 0
                 const v = origin.pendingValue ? origin.pendingValue() || value() : value()
                 for(let i=0, l=optionsList.length; i<l; i++) {
                     const opt = optionsList[i]
@@ -929,8 +932,12 @@ Item {
                 value(curr)
             }
 
-            ComboBox {
+            ComboBox_ {
                 id: comboBox
+                placeholder: origin && origin.placeholder || ""
+                popup.width: origin && origin.optionSize
+                             ? Math.max(comboBox.width, Math.min(mainWindowRoot.width - size_.line * 2, size_.line * 21)) : comboBox.width
+                popup.x: comboBox.width - comboBox.popup.width
                 Connections {
                     target: comboBox.popup
                     function onAboutToShow() {
@@ -951,61 +958,34 @@ Item {
                         set()
                 }
 
-                // 前景文字
-                contentItem: Text {
-                    text: parent.currentText
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: downIcon.left
-                    anchors.leftMargin: size_.smallSpacing
-                    anchors.rightMargin: size_.smallSpacing
-                    verticalAlignment: Text.AlignVCenter
-                    font.pixelSize: size_.text
-                    font.family: theme.fontFamily
-                    color: theme.subTextColor
-                    clip: true
-                }
-                // 前景箭头
-                indicator: Icon_ {
-                    id: "downIcon"
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.right: parent.right
-                    anchors.margins: size_.smallSpacing
-                    height: size_.smallLine
-                    width: size_.smallLine
-                    icon: "down"
-                    color: theme.subTextColor
-                }
-                // 背景
-                background: Rectangle {
-                    anchors.fill: parent
-                    color: theme.bgColor
-                    border.width: 2
-                    border.color: theme.coverColor2
-                    radius: size_.btnRadius
-                    
-                    // 背景
-                    MouseAreaBackgroud {
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                }
                 // 选项
                 delegate: ItemDelegate {
-                    width: comboBox.width
+                    width: comboBox.popup.availableWidth
                     height: size_.line + size_.spacing
                     property var option: optionsList[index]
                     Text {
                         text: modelData + (comboBox.currentIndex===index? " √":"")
                         anchors.left: parent.left
-                        anchors.right: optionActionText.left
+                        anchors.right: optionSizeText.left
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: size_.smallSpacing
                         anchors.rightMargin: size_.smallSpacing
-                        font.pixelSize: size_.text
+                        font.pixelSize: origin.optionSize && parent.width < size_.line * 20 ? size_.smallText : size_.text
                         font.family: theme.fontFamily
                         font.bold: comboBox.currentIndex===index
                         color: comboBox.currentIndex===index? theme.textColor:theme.subTextColor
                         clip: true
+                    }
+                    Text_ {
+                        id: optionSizeText
+                        anchors.right: optionActionText.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: text ? size_.line * 5 : 0
+                        horizontalAlignment: Text.AlignRight
+                        rightPadding: size_.spacing
+                        text: option && origin.optionSize ? origin.optionSize(option) : ""
+                        font.pixelSize: size_.smallText
+                        color: theme.subTextColor
                     }
                     Text {
                         id: optionActionText
@@ -1014,7 +994,7 @@ Item {
                         property var rowAction: option && origin.optionAction ? origin.optionAction(option) : null
                         text: rowAction ? rowAction.label : ""
                         visible: text.length > 0
-                        width: visible ? implicitWidth + 2 * size_.smallSpacing : 0
+                        width: origin.optionSize ? size_.line * 3.5 : (visible ? implicitWidth + 2 * size_.smallSpacing : 0)
                         height: parent.height
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

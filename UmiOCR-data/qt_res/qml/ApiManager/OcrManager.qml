@@ -27,8 +27,8 @@ Item {
         const size = opt[0]
         if (installed[task].indexOf(size) < 0) {
             if (pending)
-                return pending[field] === size ? {label: qsTr("安装中…")} : null
-            return {label: qsTr("安装"), colorKey: "yesColor",
+                return pending[field] === size ? {label: qsTr("下载中")} : null
+            return {label: qsTr("下载"), colorKey: "yesColor",
                     run: () => chooseModel(field, size, true)}
         }
         if (canUninstall(task, size))
@@ -46,7 +46,7 @@ Item {
         const size = opt[0]
         if (!canUninstall(task, size)) return
         const kind = task === "det" ? qsTr("检测模型") : qsTr("识别模型")
-        const message = qsTr("永久删除 PP-OCRv6 %1 %2文件？文件不会进入回收站，再次使用时需重新下载。").arg(opt[1]).arg(kind)
+        const message = qsTr("永久删除 %1 %2文件？文件不会进入回收站，再次使用时需重新下载。").arg(opt[1]).arg(kind)
         qmlapp.popup.dialog(qsTr("卸载模型"), message, confirmed => {
             if (!confirmed || !canUninstall(task, size)) return
             const error = downloader.uninstallModel("PP_OCRv6", task, size)
@@ -68,23 +68,28 @@ Item {
             // 先恢复原选择，确认安装并校验成功后再保存新配置。
             refreshModels()
             const missing = []
-            if (installed.det.indexOf(choice.model) < 0)
-                missing.push(qsTr("%1 检测模型").arg(modelName(choice.model)))
-            if (installed.rec.indexOf(choice.recognizer) < 0)
-                missing.push(qsTr("%1 识别模型").arg(modelName(choice.recognizer)))
+            let total = 0
+            for (const task of ["det", "rec"]) {
+                const size = task === "det" ? choice.model : choice.recognizer
+                if (!size || installed[task].includes(size)) continue
+                const opt = globalOptions.PP_OCRv6.model.optionsList.find(item => item[0] === size)
+                const kind = task === "det" ? qsTr("检测模型") : qsTr("识别模型")
+                total += opt[2][task]
+                missing.push(qsTr("%1 %2（%3）").arg(opt[1]).arg(kind).arg(formatSize(opt[2][task])))
+            }
             if (missing.length) {
-                const message = qsTr("%1尚未安装。是否下载并安装？安装完成后将自动切换。").arg(missing.join("、"))
+                const message = qsTr("是否下载并安装以下模型？\n%1").arg(missing.join("\n"))
                 qmlapp.popup.dialog(qsTr("安装模型"), message, confirmed => {
                     if (confirmed) prepareChoice(choice)
-                }, "", {yesText: qsTr("安装"), noText: qsTr("取消")})
+                }, "", {yesText: qsTr("%1 下载").arg(formatSize(total)), noText: qsTr("取消")})
                 return
             }
         }
         prepareChoice(choice)
     }
 
-    function modelName(size) {
-        return size.charAt(0).toUpperCase() + size.slice(1)
+    function formatSize(bytes) {
+        return (bytes / 1048576).toFixed(1) + " MiB"
     }
 
     function prepareChoice(choice) {
@@ -92,6 +97,12 @@ Item {
         pending = choice
         refreshModels()
         downloader.prepareOcr("PP_OCRv6", choice)
+    }
+
+    ModelSetup {
+        id: setup
+        sizeText: formatSize
+        onSelected: prepareChoice({model: detection, recognizer: recognition})
     }
 
     PluginsConnector {
@@ -266,9 +277,18 @@ Item {
             group.recognizer.refreshOptions = refreshModels
             group.model.pendingValue = () => pending && pending.model
             group.recognizer.pendingValue = () => pending && pending.recognizer
-            // 旧版跟随设置只在加载时转换一次，保留当时实际使用的识别模型。
-            group.recognizer.migrateValue = value => value === "same"
-                ? qmlapp.globalConfigs.getValue(modelPrefix + "model") : value
+            // 仅预装 Small 的版本可直接使用它。缺失或损坏的文件不显示为已选。
+            for (const task of ["det", "rec"]) {
+                const field = task === "det" ? group.model : group.recognizer
+                field.optionSize = opt => formatSize(opt[2][task])
+                field.default = installed[task].includes("small") ? "small" : ""
+                field.placeholder = installed[task].length ? qsTr("请选择模型") : qsTr("未下载，请选择模型")
+                field.migrateValue = value => {
+                    if (task === "rec" && value === "same")
+                        value = qmlapp.globalConfigs.getValue(modelPrefix + "model")
+                    return installed[task].includes(value) ? value : ""
+                }
+            }
             group.model.optionAction = opt => modelAction("det", opt)
             group.recognizer.optionAction = opt => modelAction("rec", opt)
             group.model.selectOption = size => chooseModel("model", size)
@@ -315,6 +335,13 @@ Item {
     // 初始化2：应用更改
     function init2() {
         applyConfigs(false)
+        if (apiKey === "PP_OCRv6") {
+            const cfg = qmlapp.globalConfigs
+            const det = cfg.getValue(modelPrefix + "model")
+            const rec = cfg.getValue(modelPrefix + "recognizer")
+            if (!det || !rec)
+                Qt.callLater(() => setup.showModels(globalOptions.PP_OCRv6.model.optionsList, installed, det, rec))
+        }
         console.log("OcrManager 初始化OCR管理器完毕！")
     }
 
