@@ -227,6 +227,8 @@ TabPage {
         }
         if (res.inferenceDevice) title += " " + res.inferenceDevice
         title += ` ${time}s`
+        if(code === 100 && res.score > 0)
+            title += " " + qsTr("置信度%1").arg(res.score.toFixed(2))
         qmlapp.popup.simple(title, resText, simpleType)
     }
 

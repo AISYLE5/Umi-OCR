@@ -92,7 +92,10 @@ Rectangle {
             anchors.top: parent.top
             anchors.left: iconComp.right
             anchors.leftMargin: size_.line*0.5
-            height: size_.line
+            anchors.right: timerProgressBar.left
+            anchors.rightMargin: size_.smallSpacing
+            wrapMode: Text.Wrap
+            height: Math.max(size_.line, implicitHeight)
             verticalAlignment: Text.AlignVCenter // 垂直居中
         }
         // 内容文字
